@@ -4,7 +4,7 @@ Signal uses closes up to day t; the position is held from day t+1 (no look-ahead
 Prices are dividend-adjusted closes, so buy-and-hold includes reinvested dividends.
 Cash earns 0% while out of the market (conservative).
 
-Usage: python3 backtests/spy_ma_crossover.py spy.csv
+Usage: python3 backtests/spy_ma_crossover.py backtests/data/spy.csv
 The CSV needs columns date,adj_close (daily, oldest first), e.g. SPY history
 from Yahoo Finance. Writes equity.csv (daily equity curves) to the current folder.
 """
