@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Forged Worlds</title>
+<style>
+  html,body{margin:0;background:#000;overflow:hidden;width:1920px;height:1080px}
+  canvas{display:block}
+  #ui{position:absolute;inset:0;pointer-events:none;font-family:"DejaVu Serif",Georgia,serif;color:#e9e4d8}
+  .bar{position:absolute;left:0;right:0;height:138px;background:#000}
+  #top{top:0}#bot{bottom:0}
+  #fade{position:absolute;inset:0;background:#000;opacity:1}
+  #title{position:absolute;left:0;right:0;top:470px;text-align:center;letter-spacing:.55em;font-size:64px;font-weight:300;opacity:0;text-shadow:0 0 30px rgba(0,0,0,.6)}
+  #sub{position:absolute;left:0;right:0;top:565px;text-align:center;letter-spacing:.4em;font-size:18px;opacity:0;font-family:"DejaVu Sans",sans-serif;font-weight:300;color:#c9c2b2}
+  #chap{position:absolute;left:150px;bottom:190px;opacity:0}
+  #chap .n{font-family:"DejaVu Sans",sans-serif;font-size:16px;letter-spacing:.45em;color:#c9b48a}
+  #chap .t{font-size:42px;letter-spacing:.25em;margin-top:10px}
+  #chap .l{width:70px;height:1px;background:#c9b48a;margin-top:18px}
+  #cap{position:absolute;left:0;right:0;bottom:162px;text-align:center;font-size:24px;font-style:italic;opacity:0;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="ui">
+  <div id="title">FORGED WORLDS</div>
+  <div id="sub">A DOCUMENTARY ON THE ART OF BUILDING VIRTUAL LANDS</div>
+  <div id="chap"><div class="n" id="cn"></div><div class="t" id="ct"></div><div class="l"></div></div>
+  <div id="cap"></div>
+  <div class="bar" id="top"></div><div class="bar" id="bot"></div>
+  <div id="fade"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { Water } from 'three/addons/objects/Water.js';
+import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const W = 1920, H = 1080;
+// ---------- deterministic RNG ----------
+let seed = 1337;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const perlin = new ImprovedNoise();
+const fbm = (x, z, oct = 6) => { let a = 1, f = 1, s = 0, n = 0; for (let i = 0; i < oct; i++) { s += a * perlin.noise(x * f, 7.3, z * f); n += a; a *= .5; f *= 2.03; } return s / n; };
+const ridge = (x, z, oct = 5) => { let a = 1, f = 1, s = 0, n = 0; for (let i = 0; i < oct; i++) { s += a * (1 - Math.abs(perlin.noise(x * f, 3.1, z * f))); n += a; a *= .5; f *= 2.1; } return s / n; };
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// ---------- world ----------
+const RUINS = new THREE.Vector2(380, -120);
+function height(x, z) {
+  const d = Math.hypot(x, z);
+  const mount = Math.pow(ridge(x * .0009 + 11, z * .0009 + 4), 2.2) * 620 * sstep(500, 1500, d);
+  const hills = fbm(x * .0035, z * .0035) * 55 + fbm(x * .02, z * .02, 3) * 6;
+  let h = mount + hills + sstep(250, 900, d) * 40 - 22 * (1 - sstep(150, 520, d));
+  const rd = Math.hypot(x - RUINS.x, z - RUINS.y);           // ruins plateau
+  h = THREE.MathUtils.lerp(9 + fbm(x * .05, z * .05, 2) * 1.2, h, sstep(110, 200, rd));
+  return h;
+}
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .5;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, W / H, 1, 20000);   // long lens = cine feel
+
+const sky = new Sky(); sky.scale.setScalar(15000); scene.add(sky);
+const su = sky.material.uniforms;
+su.turbidity.value = 6; su.rayleigh.value = 1.6; su.mieCoefficient.value = .006; su.mieDirectionalG.value = .86;
+const sunDir = new THREE.Vector3();
+const sun = new THREE.DirectionalLight(0xffe2b8, 3.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = 1.2;
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0x9db4d6, 0x3a3226, .55); scene.add(hemi);
+scene.fog = new THREE.FogExp2(0xa9b3bf, .00042);
+
+// terrain
+const TS = 6000, SEG = 420;
+const tg = new THREE.PlaneGeometry(TS, TS, SEG, SEG); tg.rotateX(-Math.PI / 2);
+const tp = tg.attributes.position, cols = new Float32Array(tp.count * 3);
+const cGrass = new THREE.Color(0x4d5a2c), cDry = new THREE.Color(0x7a6f45), cRock = new THREE.Color(0x5d5852), cSnow = new THREE.Color(0xe8ecf0), cSand = new THREE.Color(0x8c7d5f), tmp = new THREE.Color();
+for (let i = 0; i < tp.count; i++) { const x = tp.getX(i), z = tp.getZ(i); tp.setY(i, height(x, z)); }
+tg.computeVertexNormals();
+const tn = tg.attributes.normal;
+for (let i = 0; i < tp.count; i++) {
+  const y = tp.getY(i), ny = tn.getY(i), x = tp.getX(i), z = tp.getZ(i);
+  tmp.copy(cGrass).lerp(cDry, sstep(-.3, .5, fbm(x * .004, z * .004, 3)));
+  tmp.lerp(cSand, 1 - sstep(1, 6, y));
+  tmp.lerp(cRock, sstep(.86, .72, ny) * .9 + sstep(140, 260, y) * .6);
+  tmp.lerp(cSnow, sstep(330, 420, y + fbm(x * .01, z * .01, 3) * 60) * sstep(.55, .75, ny));
+  const v = .85 + .3 * fbm(x * .03, z * .03, 3); tmp.multiplyScalar(v);
+  cols.set([tmp.r, tmp.g, tmp.b], i * 3);
+}
+tg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+const terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 }));
+terrain.receiveShadow = true; terrain.castShadow = true; scene.add(terrain);
+
+// water
+const wn = (() => { const s = 512, d = new Uint8Array(s * s * 4), waves = [];
+  for (let k = 0; k < 48; k++) { const fx = Math.round((rnd() - .5) * 2 * (2 + k)), fy = Math.round((rnd() - .5) * 2 * (2 + k)); if (!fx && !fy) continue; waves.push([fx, fy, 1 / Math.pow(Math.hypot(fx, fy), 1.2), rnd() * 6.28]); }
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { let nx = 0, ny = 0; const u = x / s * 6.2832, v = y / s * 6.2832;
+    for (const [fx, fy, a, p] of waves) { const c = Math.cos(fx * u + fy * v + p) * a; nx += c * fx; ny += c * fy; }
+    const i = (y * s + x) * 4; d[i] = 128 + Math.max(-120, Math.min(120, nx * 9)); d[i + 1] = 128 + Math.max(-120, Math.min(120, ny * 9)); d[i + 2] = 255; d[i + 3] = 255; }
+  const t = new THREE.DataTexture(d, s, s); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; })();
+const water = new Water(new THREE.PlaneGeometry(TS, TS), { textureWidth: 1024, textureHeight: 1024, waterNormals: wn, sunDirection: new THREE.Vector3(), sunColor: 0xffe8c8, waterColor: 0x0d1c22, distortionScale: .9, fog: true });
+water.rotation.x = -Math.PI / 2; water.position.y = 0; water.material.uniforms.size.value = 1.2; scene.add(water);
+
+// trees (instanced conifers)
+const trunk = new THREE.CylinderGeometry(.25, .35, 3, 5).translate(0, 1.5, 0);
+const crowns = [0, 1, 2].map(i => new THREE.ConeGeometry(2.6 - i * .7, 5 - i * .8, 7).translate(0, 4 + i * 2.6, 0));
+const treeGeo = mergeGeometries([trunk, ...crowns].map(g => g.toNonIndexed ? g.toNonIndexed() : g));
+const treeMat = new THREE.MeshStandardMaterial({ color: 0x24321c, roughness: 1 });
+const NT = 9000, trees = new THREE.InstancedMesh(treeGeo, treeMat, NT);
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), tc = new THREE.Color();
+let n = 0;
+for (let tries = 0; tries < 120000 && n < NT; tries++) {
+  const x = (rnd() - .5) * 2600, z = (rnd() - .5) * 2600, y = height(x, z);
+  if (y < 3 || y > 210) continue;
+  if (Math.hypot(x - RUINS.x, z - RUINS.y) < 150) continue;
+  const sl = Math.abs(height(x + 2, z) - y) + Math.abs(height(x, z + 2) - y); if (sl > 2.2) continue;
+  if (fbm(x * .006, z * .006, 3) < -.05) continue;
+  const s = 1.4 + rnd() * 2.2; ps.set(x, y - .3, z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * 6.28); sc.set(s, s * (.9 + rnd() * .4), s);
+  m4.compose(ps, q, sc); trees.setMatrixAt(n, m4); tc.setHSL(.24 + rnd() * .06, .35, .1 + rnd() * .08); trees.setColorAt(n, tc); n++;
+}
+trees.count = n; trees.castShadow = true; trees.receiveShadow = true; scene.add(trees);
+
+// ruins
+const stone = new THREE.MeshStandardMaterial({ color: 0xb3a68c, roughness: .9 });
+const ruins = new THREE.Group(); scene.add(ruins);
+const RY = height(RUINS.x, RUINS.y);
+function column(x, z, h, tilt = 0) {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, h, 20, 1), stone); shaft.position.y = h / 2 + 1;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1, 4.4), stone); base.position.y = .5;
+  g.add(shaft, base);
+  if (h > 16) { const cap = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.2, 4.2), stone); cap.position.y = h + 1.6; g.add(cap); }
+  g.position.set(x, RY, z); g.rotation.z = tilt;
+  g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); ruins.add(g);
+}
+for (let i = 0; i < 14; i++) {
+  const a = i / 14 * Math.PI * 2, r = 34;
+  const broken = [2, 5, 6, 9, 12].includes(i);
+  column(RUINS.x + Math.cos(a) * r, RUINS.y + Math.sin(a) * r, broken ? 5 + rnd() * 8 : 22, 0);
+}
+// lintels on intact pairs
+for (const i of [0, 3, 7, 10]) {
+  const a = (i + .5) / 14 * Math.PI * 2, r = 34; const l = new THREE.Mesh(new THREE.BoxGeometry(17, 2, 4), stone);
+  l.position.set(RUINS.x + Math.cos(a) * r, RY + 24.6, RUINS.y + Math.sin(a) * r); l.rotation.y = -a + Math.PI / 2; l.castShadow = l.receiveShadow = true; ruins.add(l);
+}
+// fallen drums & floor
+for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 3 + rnd() * 3, 18), stone); d.rotation.z = Math.PI / 2; d.rotation.y = rnd() * 6; d.position.set(RUINS.x + (rnd() - .5) * 90, RY + 1.6, RUINS.y + (rnd() - .5) * 90); d.castShadow = d.receiveShadow = true; ruins.add(d); }
+const floor = new THREE.Mesh(new THREE.CylinderGeometry(42, 44, 1.2, 48), new THREE.MeshStandardMaterial({ color: 0x8f8470, roughness: 1 })); floor.position.set(RUINS.x, RY + .1, RUINS.y); floor.receiveShadow = true; ruins.add(floor);
+// central monolith
+const mono = new THREE.Mesh(new THREE.BoxGeometry(6, 34, 3), new THREE.MeshStandardMaterial({ color: 0x3b3a38, roughness: .55, metalness: .1 })); mono.position.set(RUINS.x, RY + 17.5, RUINS.y); mono.castShadow = mono.receiveShadow = true; ruins.add(mono);
+
+// dust motes
+const DN = 1600, dpos = new Float32Array(DN * 3), dseed = [];
+for (let i = 0; i < DN; i++) { dseed.push([rnd() * 120 - 60, rnd() * 40, rnd() * 120 - 60, rnd() * 6.28]); }
+const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+const spr = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,240,210,1)'); g.addColorStop(1, 'rgba(255,240,210,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+const dust = new THREE.Points(dg, new THREE.PointsMaterial({ size: .35, map: spr, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffe6c0 }));
+scene.add(dust);
+
+// env lighting from sky
+const pmrem = new THREE.PMREMGenerator(renderer);
+let envRT = null;
+function setSun(elev, azim) {
+  sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(azim));
+  su.sunPosition.value.copy(sunDir); water.material.uniforms.sunDirection.value.copy(sunDir);
+  const low = 1 - sstep(2, 25, elev);
+  sun.color.setRGB(1, .86 - low * .25, .7 - low * .4); sun.intensity = 1.2 + 2.6 * sstep(-1, 12, elev);
+  scene.fog.color.setRGB(.62 + low * .12, .64, .68 - low * .08);
+  if (envRT) envRT.dispose();
+  const es = new THREE.Scene(); const s2 = sky.clone(); es.add(s2); envRT = pmrem.fromScene(es); scene.environment = envRT.texture; scene.environmentIntensity = .35;
+}
+function aimShadow(focus, size) {
+  sun.position.copy(focus).addScaledVector(sunDir, 1500); sun.target.position.copy(focus);
+  const c = sun.shadow.camera; c.left = -size; c.right = size; c.top = size; c.bottom = -size; c.near = 100; c.far = 3500; c.updateProjectionMatrix();
+}
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .28, .6, .85); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------- shots ----------
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerpV = (a, b, t) => new THREE.Vector3().lerpVectors(new THREE.Vector3(...a), new THREE.Vector3(...b), t);
+const R = (x, y, z) => [RUINS.x + x, RY + y, RUINS.y + z];
+const SHOTS = [
+  { d: 10, sun: [3, 250], fov: 30, cam: t => lerpV([-170, 7, 330], [-70, 11, 160], t), look: t => lerpV([500, 110, -1500], [520, 140, -1500], t), focus: [0, 0, 0], ss: 900, fog: .00048 },
+  { d: 11, sun: [12, 230], fov: 34, cam: t => lerpV([-900, 260, -300], [-200, 230, -700], t), look: t => lerpV([-300, 40, 200], [300, 40, -100], t), focus: [-300, 0, -200], ss: 1100, fog: .00022,
+    chap: ['CHAPTER I', 'THE LAND'], cap: 'Every horizon here was shaped by hand — and by algorithm.' },
+  { d: 12, sun: t => [4 + t * 9, 190 + t * 70], fov: 28, cam: t => { const a = 2.3 + t * .9; return new THREE.Vector3(RUINS.x + Math.cos(a) * 110, RY + 14 + t * 6, RUINS.y + Math.sin(a) * 110); }, look: t => new THREE.Vector3(...R(0, 13, 0)), focus: R(0, 0, 0), ss: 160, fog: .0004, dust: 1,
+    chap: ['CHAPTER II', 'THE LIGHT'], cap: 'Light is not decoration. It is the story’s first sentence.' },
+  { d: 11, sun: [5, 300], fov: 26, cam: t => lerpV([RUINS.x - 330, 3.2, RUINS.y + 160], [RUINS.x - 190, 2.4, RUINS.y + 80], t), look: t => lerpV(R(0, 12, 0), R(0, 13, 0), t), focus: R(-80, 0, 40), ss: 260, fog: .00045,
+    chap: ['CHAPTER III', 'THE WATER'], cap: 'Reflections double the world — and the work.' },
+  { d: 12, sun: t => [6 - t * 4, 255], fov: 36, cam: t => lerpV(R(-60, 18, 70), [-500, 420, 900], t), look: t => lerpV(R(0, 10, 0), [300, 60, -300], t), focus: [0, 0, 0], ss: 1200, fog: .0004, end: 1 },
+];
+const TOTAL = SHOTS.reduce((s, x) => s + x.d, 0);
+window.TOTAL = TOTAL;
+let lastShot = -1;
+const $ = id => document.getElementById(id);
+const fadeIO = (t, a, b, f = .8) => Math.min(sstep(a, a + f, t), 1 - sstep(b - f, b, t));
+
+window.renderAt = function (T) {
+  let acc = 0, si = 0; while (si < SHOTS.length - 1 && T >= acc + SHOTS[si].d) { acc += SHOTS[si].d; si++; }
+  const S = SHOTS[si], lt = T - acc, u = Math.min(1, lt / S.d), e = ease(u) * .35 + u * .65; // mostly linear, cushioned ends
+  const sp = typeof S.sun === 'function' ? S.sun(u) : S.sun;
+  if (si !== lastShot || typeof S.sun === 'function') { setSun(sp[0], sp[1]); lastShot = si; }
+  aimShadow(new THREE.Vector3(...S.focus), S.ss);
+  scene.fog.density = S.fog;
+  camera.fov = S.fov; camera.updateProjectionMatrix();
+  const p = S.cam(e); camera.position.copy(p);
+  // handheld-free micro drift (gimbal float)
+  camera.position.y += Math.sin(T * .7) * .25; camera.lookAt(S.look(e));
+  camera.rotateZ(Math.sin(T * .31) * .002);
+  water.material.uniforms.time.value = T * .35;
+  dust.visible = !!S.dust;
+  if (S.dust) { for (let i = 0; i < DN; i++) { const d = dseed[i]; const tt = T * .08; dpos[i * 3] = RUINS.x + d[0] + Math.sin(tt + d[3]) * 3; dpos[i * 3 + 1] = RY + 2 + ((d[1] + tt * 4) % 40); dpos[i * 3 + 2] = RUINS.y + d[2] + Math.cos(tt * .7 + d[3]) * 3; } dg.attributes.position.needsUpdate = true; }
+  composer.render();
+  // ---- overlays ----
+  const toBlack = Math.max(1 - sstep(0, .7, lt), sstep(S.d - .7, S.d, lt));
+  let fade = si === 0 ? 1 - sstep(.2, 2.6, lt) : toBlack;
+  if (si === 0) fade = Math.max(fade, sstep(S.d - .7, S.d, lt));
+  if (S.end) fade = Math.max(1 - sstep(0, .7, lt), sstep(S.d - 1.6, S.d - .2, lt));
+  $('fade').style.opacity = fade;
+  $('title').style.opacity = si === 0 ? fadeIO(lt, 2.6, 8.6, 1.4) : 0;
+  $('sub').style.opacity = si === 0 ? fadeIO(lt, 3.6, 8.6, 1.4) * .85 : 0;
+  $('title').style.letterSpacing = si === 0 ? (.55 + lt * .012) + 'em' : '.55em';
+  const ch = S.chap; $('chap').style.opacity = ch ? fadeIO(lt, 1.2, 5.2, .9) : 0;
+  if (ch) { $('cn').textContent = ch[0]; $('ct').textContent = ch[1]; }
+  $('cap').textContent = S.cap || (S.end ? 'Every world begins as an empty plane.' : '');
+  $('cap').style.opacity = S.cap ? fadeIO(lt, 5.6, S.d - .9, .8) : (S.end ? fadeIO(lt, 3.5, S.d - 1.8, 1) : 0);
+};
+window.ready = true;
+</script>
+</body>
+</html>
