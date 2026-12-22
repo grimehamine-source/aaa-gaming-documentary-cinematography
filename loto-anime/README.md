@@ -9,6 +9,7 @@ The six steps follow the French INRS brochure ED 6109 and the US OSHA standard 1
 - `script.json`: the lines, in Darija and French. `assets/vo/`: the recorded lines. `assets/vo.json`: their lengths, captions and mouth shapes.
 - `tools/voice.py`, `tools/vo_timing.py`: speech synthesis, then cleaning and timing of the chosen takes.
 - `tools/score.py`: original music, sound effects and final mix.
+- `tools/flash.py`: checks that the finished film doesn't flicker more than the limit for photosensitive viewers.
 - `tools/build_*.py`: build the meshes, clothes and skies in `assets/`.
 - `look*.html`: small pages for checking one part on its own.
 
@@ -22,6 +23,7 @@ node tools/render.js cues film.html film.json                 # cue list for the
 python3 tools/score.py film.json mix.wav --sf FluidR3_GM.sf2 --fluid fluidsynth --sfx <folder of sound effects>
 node tools/render.js frames film.html part1.mp4 30 0 720      # frames 0 to 719; segments can run side by side
 ffmpeg -f concat -i parts.txt -i mix.wav -c:v copy -c:a aac -b:a 256k -shortest film.mp4
+python3 tools/flash.py film.mp4
 ```
 
 Needs Node, Playwright's Chromium, ffmpeg, FluidSynth and Python 3 with numpy, scipy, soundfile and librosa. The voice also needs F5-TTS.

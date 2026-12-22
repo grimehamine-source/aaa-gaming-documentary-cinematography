@@ -17,7 +17,7 @@ export async function initProps(sg) {
   M.tag = canvasTex(620, 1180, (g, w, h) => {
     g.drawImage(sg.tag.image, 0, 0); g.strokeStyle = g.fillStyle = '#1b46b8'; g.lineWidth = 8; g.lineCap = g.lineJoin = 'round';
     g.beginPath(); g.moveTo(226, 700); for (let i = 0; i < 16; i++) g.quadraticCurveTo(232 + i * 20 + 14, 700 - (i % 3 === 0 ? 62 : 26), 246 + i * 20, 700 - (i % 2) * 14); g.stroke();
-    g.save(); g.transform(1, 0, -.18, 1, 150, 0); g.textAlign = 'left'; g.font = '600 74px "Barlow Condensed"'; g.fillText('07 : 30', 214, 846); g.fillText('BOURRAGE', 234, 1006); g.restore();
+    g.save(); g.transform(1, 0, -.18, 1, 150, 0); g.textAlign = 'left'; g.font = '600 74px "Barlow Condensed"'; g.fillText('BOURRAGE', 234, 1006); g.font = '600 68px "Barlow Condensed"'; g.fillText('15/01 – 7h30', 212, 846); g.restore();
   });
   M.stripes = sg.stripes;
   M.sheet = canvasTex(900, 1240, (g, w, h) => {
