@@ -1,0 +1,16 @@
+import * as THREE from 'three';
+import { Engine, U, V3, C, loadPacked, toon, cast, geoOf } from './engine.js';
+import { buildHead, inked } from './head.js';
+import { logoTex } from './tex.js';
+try {
+  const E = new Engine(document.getElementById('c')), s = E.scene, M = await loadPacked('assets/meshes'); const tex = { logo: await logoTex('assets/logo/ocp_stack.svg', 768, 906) };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.BackSide, depthWrite: false, vertexShader: 'out vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'precision highp float; in vec3 d; layout(location=0) out vec4 o; layout(location=1) out vec4 g; void main(){ float h=normalize(d).y; o=vec4(mix(vec3(.80,.91,.97),vec3(.22,.52,.86),smoothstep(-.05,.6,h)),1.); g=vec4(0.); }' })); s.add(sky);
+  const h = buildHead(M, {}, tex); s.add(cast(h.group)); h.group.position.y = 1.56;
+  const names = ['open', 'relax', 'point', 'fist', 'thumb', 'grip', 'pinch'], hands = new THREE.Group(); s.add(hands); hands.position.set(0, 0, -3);
+  names.forEach((n, i) => { for (const k of [0, 1]) { const g = new THREE.Group(); g.position.set((i - 3) * .22, 1.62 - k * .3, 0); g.rotation.y = k ? Math.PI : 0; hands.add(g); inked(geoOf(M['hand_' + n], { maskFrom: ['cuff'] }), toon({ base: '#e9edf4', shade: '#97a3c4', mask: 1, edge: 0, body: 'float c=smoothstep(-.03,.03,vM.x); b=mix(b,vec3(.96,.55,.16),c); s=mix(s,vec3(.62,.26,.18),c);' }), g, { px: 2 }); } }); cast(hands);
+  const boot = new THREE.Group(); s.add(boot); boot.position.set(0, 0, -6); [0, .6, 1.57, 2.6, 3.6].forEach((a, i) => { const g = new THREE.Group(); g.position.set((i - 2) * .3, 1.5, 0); g.rotation.y = a; boot.add(g); inked(geoOf(M.boot, { maskFrom: ['sole', 'toe'] }), toon({ base: '#4a4350', shade: '#26223a', mask: 1, edge: 0, spec: .2, body: 'float k=smoothstep(-.03,.03,vM.x); b=mix(b,vec3(.16,.15,.20),k); s=mix(s,vec3(.09,.08,.14),k);' }), g, { px: 2 }); }); cast(boot);
+  const views = { front: [[0, 1.56, 1.25], [0, 1.56, 0]], q: [[.75, 1.6, 1.0], [0, 1.56, 0]], q2: [[-.85, 1.42, .85], [0, 1.57, 0]], side: [[1.25, 1.56, .05], [0, 1.56, 0]], back: [[-.6, 1.6, -1.1], [0, 1.56, 0]], close: [[.24, 1.56, .62], [0, 1.565, .03]], hands: [[0, 1.55, -1.3], [0, 1.52, -3]], boots: [[0, 1.75, -4.4], [0, 1.58, -6]] };
+  const faces = { front: { open: 1, sm: .5 }, q: { open: 1, mo: .5, sm: .5 }, q2: { open: 1.1, angry: 1, mo: 1, mw: 1.1, sm: -.2 }, close: { open: 1, sm: .6 } };
+  window.renderAt = async v => { const [p, t] = views[v]; h.face.paint(faces[v] ?? { open: 1, sm: .3 }); E.cam.position.set(...p); E.cam.fov = 26; E.cam.updateProjectionMatrix(); E.cam.lookAt(...t); E.focus.set(...t); E.radius = v === 'hands' || v === 'boots' ? 1.4 : .45; h.group.visible = !(v === 'hands' || v === 'boots'); const t0 = performance.now(); E.render(); const g = E.r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); console.log(v, 'gl ms', Math.round(performance.now() - t0)); };
+  window.grab = () => document.getElementById('c').toDataURL('image/jpeg', .94); window.ready = true;
+} catch (e) { console.log(e.stack); window.failed = e.message; }

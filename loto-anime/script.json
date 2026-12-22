@@ -1,0 +1,147 @@
+{
+ "title": "LOTO - Consignation / Déconsignation",
+ "voices": {
+  "hero": "doda_012602",
+  "col": "doda_012261"
+ },
+ "lines": [
+  {
+   "id": "h1",
+   "who": "col",
+   "ar": "غير دقيقة... نحيد هاد الحجرة.",
+   "fr": "Juste une minute... j'enlève cette pierre."
+  },
+  {
+   "id": "h2",
+   "who": "hero",
+   "ar": "وقف! ما تقيسهاش!",
+   "fr": "Stop ! N'y touche pas !"
+  },
+  {
+   "id": "h3",
+   "who": "hero",
+   "ar": "الماكينة واقفة، ماشي معناها بلي راها آمنة.",
+   "fr": "Machine à l'arrêt ne veut pas dire machine sûre."
+  },
+  {
+   "id": "t1",
+   "who": "hero",
+   "ar": "السلام عليكم. اليوم غادي نهضرو على لوطو.",
+   "fr": "Bonjour ! Aujourd'hui, on parle de LOTO."
+  },
+  {
+   "id": "t2",
+   "who": "hero",
+   "ar": "الكادنا والتيكيت اللي كيحميو حياتك.",
+   "fr": "Le cadenas et l'étiquette qui protègent ta vie."
+  },
+  {
+   "id": "e1",
+   "who": "hero",
+   "ar": "كل ماكينة، فيها طاقة ناعسة.",
+   "fr": "Dans chaque machine dort une énergie."
+  },
+  {
+   "id": "e2",
+   "who": "hero",
+   "ar": "كاين الضو، الضغط، الحركة، والثقل المعلق.",
+   "fr": "Électricité, pression, mouvement, charge suspendue."
+  },
+  {
+   "id": "e3",
+   "who": "hero",
+   "ar": "إلا فاقت وانت خدام، ما غاديش ترحمك.",
+   "fr": "Si elle se réveille pendant que tu travailles, elle ne pardonne pas."
+  },
+  {
+   "id": "s1",
+   "who": "hero",
+   "ar": "واحد، وجد. عرف كاع مصادر الطاقة، وعلم صحابك.",
+   "fr": "1. Préparer : identifie toutes les énergies, préviens l'équipe."
+  },
+  {
+   "id": "s2",
+   "who": "hero",
+   "ar": "جوج، حبس الماكينة بالطريقة العادية.",
+   "fr": "2. Arrêter la machine normalement."
+  },
+  {
+   "id": "s3",
+   "who": "hero",
+   "ar": "ثلاثة، فصل. قطع الضو، وسد الفانا.",
+   "fr": "3. Séparer : coupe le courant, ferme la vanne."
+  },
+  {
+   "id": "s4",
+   "who": "hero",
+   "ar": "ربعة، دير الكادنا ديالك والتيكيت.",
+   "fr": "4. Condamner : ton cadenas et ton étiquette."
+  },
+  {
+   "id": "s4b",
+   "who": "hero",
+   "ar": "كل واحد بالكادنا ديالو، والساروت يبقى فجيبو.",
+   "fr": "Chacun son cadenas, et la clé reste dans sa poche."
+  },
+  {
+   "id": "s5",
+   "who": "hero",
+   "ar": "خمسة، خوي الطاقة اللي بقات، حتى يوصل الضغط للزيرو.",
+   "fr": "5. Dissiper l'énergie restante, jusqu'à zéro."
+  },
+  {
+   "id": "s6",
+   "who": "hero",
+   "ar": "ستة، تأكد. قيس، وجرب تديماري.",
+   "fr": "6. Vérifier : mesure, puis essaie de démarrer."
+  },
+  {
+   "id": "s6b",
+   "who": "hero",
+   "ar": "ما دارت والو؟ دابا عاد تقدر تخدم.",
+   "fr": "Rien ne bouge ? Maintenant tu peux travailler."
+  },
+  {
+   "id": "z1",
+   "who": "hero",
+   "ar": "ملي تكون فالزون، لبس الكاسك، النضاضر والليكات. وحترم الباليزاج.",
+   "fr": "En zone : casque, lunettes, gants. Et respecte le balisage."
+  },
+  {
+   "id": "z2",
+   "who": "hero",
+   "ar": "وعمرك ما تحيد كادنا ماشي ديالك.",
+   "fr": "N'enlève jamais un cadenas qui n'est pas le tien."
+  },
+  {
+   "id": "z3",
+   "who": "hero",
+   "ar": "وإلا شكيتي، وقف الخدمة.",
+   "fr": "Un doute ? Arrête le travail."
+  },
+  {
+   "id": "d1",
+   "who": "hero",
+   "ar": "ملي تسالي، جمع الدوزان، وتأكد بلي كلشي بعيد.",
+   "fr": "À la fin : range les outils, vérifie que tout le monde est à l'écart."
+  },
+  {
+   "id": "d2",
+   "who": "hero",
+   "ar": "من بعد، حيد الكادنا ديالك، وعلم الفريق.",
+   "fr": "Ensuite, enlève ton cadenas et préviens l'équipe."
+  },
+  {
+   "id": "c1",
+   "who": "hero",
+   "ar": "قفل واحد، ساروت واحد، حياة وحدة.",
+   "fr": "Un cadenas, une clé, une vie."
+  },
+  {
+   "id": "c2",
+   "who": "hero",
+   "ar": "باش ترجع لدارك سالم.",
+   "fr": "Pour rentrer chez toi sain et sauf."
+  }
+ ]
+}

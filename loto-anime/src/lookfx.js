@@ -1,0 +1,29 @@
+import * as THREE from 'three';
+import { Engine, U, V3, C, loadPacked, toon, cast } from './engine.js';
+import { Character, REST, deep } from './character.js';
+import { clothTex, loadImg } from './tex.js';
+import { makeSigns } from './signs.js';
+import { PlantSet } from './set.js';
+import { initProps, padlock, keyProp, tagProp, hasp, probe, Cable, clipboard, stone, toolbag, terminalPanel } from './props.js';
+import { Spirit, Sparks, Puffs, Arcs, Backdrop, jet, burst } from './fx.js';
+try {
+  const E = new Engine(document.getElementById('c')), s = E.scene, [M, B, Braw, tex, sg] = await Promise.all([loadPacked('assets/meshes'), loadPacked('assets/body'), (await fetch('assets/body.json')).json(), clothTex(), makeSigns()]); B._rig = Braw._rig; await initProps(sg);
+  const st = async u => { const t = new THREE.Texture(await loadImg(u)); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
+  const P = new PlantSet(sg, { day: await st('assets/sky_day.jpg'), gold: await st('assets/sky_gold.jpg') }); s.add(P.root); P.barrier.visible = false;
+  const LK = { colA: { hi: '#e9f03a', hiS: '#8ea436', cloth: '#35539c', clothS: '#1d2b63', pants: '#2f4687', pantsS: '#182456', glasses: false, beardK: 0, skin: '#d79c74', skinS: '#9c5c50', iris: ['#1a0f0c', '#4b2a1a', '#93613a'], hair: ['#2a2228', '#171320'] }, colB: { hi: '#ff8a2a', hiS: '#b0443a', cloth: '#33518f', clothS: '#1c2a5e', pants: '#2f4687', pantsS: '#182456', helmet: '#e53a2e', helmetS: '#8d1f3e', glasses: false, skin: '#c98a62', skinS: '#8d4f48', beard: ['#3d2c34', '#221a28'] }, colC: { hi: '#e9f03a', hiS: '#8ea436', cloth: '#35539c', clothS: '#1d2b63', pants: '#2f4687', pantsS: '#182456', glasses: false, beardK: 0, fem: 1, skin: '#eab892', skinS: '#b07465', iris: ['#1d120c', '#5a3a20', '#a87c45'], slim: .93, headS: 1.04 } };
+  const hero = new Character(M, B, tex), A = new Character(M, B, tex, LK.colA), Bb = new Character(M, B, tex, LK.colB), Cc = new Character(M, B, tex, LK.colC); for (const c of [hero, A, Bb, Cc]) s.add(c.root);
+  // props table
+  const T = new THREE.Group(); s.add(T); T.position.set(30, 1, 30); const back = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), toon({ base: '#dfe6f0', shade: '#9aa6cc' })); back.position.z = -.25; T.add(back);
+  const l1 = padlock(), l2 = padlock('#2f86e0', '#1a3f8f'), l3 = padlock('#ffc422', '#b8662a', { key: true }), k = keyProp({ fob: true }), tg = tagProp(), hp = hasp(), p1 = probe(true), p2 = probe(false), cb = clipboard(), sto = stone(.05), tb = toolbag(); l2.userData.open(1);
+  [[l1, -.22, .1], [l2, -.14, .1], [l3, -.06, .1], [k, .02, .02], [tg, .1, .1], [hp, .22, .1], [p1, .30, -.08], [p2, .36, -.08], [sto, -.3, 0]].forEach(([o, x, y]) => { o.position.set(x, y, 0); T.add(o); }); cb.position.set(.55, 0, 0); T.add(cb); tb.position.set(-.75, -.2, 0); T.add(tb); const TP = terminalPanel(); s.add(TP); TP.position.set(40, 1.2, 30);
+  const S = ['elec', 'air', 'mech', 'grav'].map((q, i) => new Spirit(s, q, i + 1)), big = new Spirit(s, 'rage', 9), spk = new Sparks(s, 110), puf = new Puffs(s, 60), stm = new Puffs(s, 50, { base: '#f6fbff', shade: '#a9bfe6' }), arc = new Arcs(s, { xray: true }), bd = new Backdrop(s);
+  const V = { props: [[30.05, 1.06, 30.95], [30.03, 1.02, 30], 40, 1], props2: [[29.86, 1.05, 30.34], [29.87, 1.04, 30], 40, .5], term: [[40.1, 1.3, 31.0], [40, 1.22, 30], 40, 1], team: [[.2, 1.55, 4.6], [.1, 1.25, 0], 30, 4], fem: [[1.0, 1.55, 3.05], [1.2, 1.45, 1.6], 30, 2], spirits: [[0, 1.6, 5], [0, 1.2, 0], 34, 5], fx: [[1.0, 1.7, 4.2], [1.6, 1.1, 0], 34, 4], shout: [[.1, 1.45, 3.5], [.1, 1.42, 1.7], 40, 2] };
+  window.renderAt = async v => {
+    const [p, t, f, r] = V[v], team = v === 'team' || v === 'fem'; hero.root.visible = team || v === 'shout'; A.root.visible = Bb.root.visible = Cc.root.visible = team; P.root.visible = !['props', 'props2', 'term', 'shout'].includes(v); bd.set(1, v === 'shout'); E.cam.position.set(...p); E.cam.fov = f; E.cam.updateProjectionMatrix(); E.cam.lookAt(...t); E.focus.set(...t); E.radius = r; E.cam.updateMatrixWorld(); P.update({ travel: .3, time: 1 });
+    if (v === 'shout') { hero.set(deep(REST, { hipR: [0, .1, 0], spine: [.06, .1, 0], chest: [.05, .15, 0], R: { p: [-.16, 1.36, .50], f: [0, 1, .05], n: [0, 0, 1], h: 'open', pole: [-.6, -1, -.2] }, face: { open: 1.15, angry: 1, mo: 1, mw: 1.1, sm: -.3 } })); hero.root.position.set(.1, .08, 1.7); }
+    if (team) { hero.set(REST); hero.root.position.set(-1.35, .08, 1.7); A.set(deep(REST, { face: { sm: .7 } })); A.root.position.set(-.45, .08, 1.5); Bb.set(deep(REST, { face: { sm: .3 } })); Bb.root.position.set(.4, .08, 1.5); Cc.set(deep(REST, { face: { sm: .7 } })); Cc.root.position.set(1.2, .08, 1.6); }
+    S.forEach((q, i) => q.set(E.cam, { p: [-1.5 + i, 1.1, 1], s: .34, t: 2 + i, open: i === 1 ? 1 : i === 3 ? 1 : 0, angry: i === 1 ? 1 : 0, mouth: i === 1 ? .8 : 0, chain: i === 3 ? 1 : 0, show: v === 'spirits' ? 1 : 0 })); big.set(E.cam, { p: [2.9, 2.0, .3], s: .55, t: 3.3, open: 1, angry: 1, mouth: 1, show: v === 'fx' ? 1 : 0 });
+    if (v === 'fx') { spk.set(.16, { p: [1.9, 1.2, .3], dir: [-.4, .8, .4], v: 5 }); puf.set(burst(.35, { p: [.9, .15, 1.2], n: 40, s1: .16, v: 1.8 })); stm.set(jet(1.2, { p: [.2, 1.2, 1.2], dir: [-1, .15, .1], rate: 48, life: .9, s0: .02, s1: .13, v: 2.6 })); arc.set(E.cam, 1, [[[4.3, 1.3, 1.3], [5.0, 1.7, 1.2]], [[4.4, 1.1, 1.3], [4.9, .8, 1.3]]]); } else { spk.set(-1); puf.off(); stm.off(); arc.off(); }
+    const t0 = performance.now(); E.render(); const g = E.r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); console.log(v, 'gl', Math.round(performance.now() - t0)); };
+  window.grab = () => document.getElementById('c').toDataURL('image/jpeg', .94); window.ready = true;
+} catch (e) { console.log(e.stack); window.failed = e.message; }

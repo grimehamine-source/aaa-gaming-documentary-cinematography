@@ -1,0 +1,10 @@
+import * as THREE from 'three';
+import { Engine, U, V3, C, loadPacked, geoOf, toon } from './engine.js';
+import { inked } from './head.js';
+try {
+  const E = new Engine(document.getElementById('c')), s = E.scene, M = await loadPacked('assets/meshes'); s.background = null; const bg = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), toon({ base: '#cfd8e8', shade: '#cfd8e8' })); bg.position.z = -2; s.add(bg);
+  const m = toon({ base: '#dde3ee', shade: '#8d9ac2', edge: 0 }), H = ['pinch', 'grip', 'fist', 'relax', 'point', 'thumb'], dot = (p, c, par) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.006, 10, 8), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, vertexShader: 'void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `precision highp float; layout(location=0) out vec4 o; layout(location=1) out vec4 g; void main(){ o=vec4(${c},1.); g=vec4(0.); }` })); d.position.set(...p.map(v => v * .01)); d.renderOrder = 50; par.add(d); };
+  const marks = { pinch: [[3.2, 9.6, 6.6, '1.,0.,0.'], [2.4, 8.8, 7.4, '0.,.7,0.']], grip: [[0, 6.6, 5.2, '1.,0.,0.'], [3.6, 7.6, 7.2, '0.,.7,0.']], fist: [[0, 6, 4, '1.,0.,0.']], relax: [[2.4, 11.5, 5.5, '1.,0.,0.']], point: [[3, 16.1, .5, '1.,0.,0.']], thumb: [[11, 6, 0, '1.,0.,0.']] };
+  H.forEach((h, i) => { for (const v of [0, 1, 2]) { const G = new THREE.Group(); G.position.set(-.62 + i * .25, .28 - v * .27, 0); G.rotation.set(0, v === 1 ? -Math.PI / 2 : 0, 0); if (v === 2) G.rotation.set(-Math.PI / 2, 0, 0); G.updateMatrixWorld(); inked(geoOf(M['hand_' + h]), m, G, { px: 1.5, max: .002 }); marks[h].forEach(k => dot(k, k[3], G)); s.add(G); } });
+  window.renderAt = async () => { E.cam.position.set(0, .02, 2.4); E.cam.fov = 22; E.cam.updateProjectionMatrix(); E.cam.lookAt(0, .02, 0); E.focus.set(0, 0, 0); E.radius = 1.2; E.render(); }; window.grab = () => document.getElementById('c').toDataURL('image/jpeg', .94); window.ready = true;
+} catch (e) { console.log(e.stack); window.failed = e.message; }
