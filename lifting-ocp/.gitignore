@@ -1,0 +1,7 @@
+# Kept local: this repository is public (personal likeness, company logo, voice, renders)
+out/
+assets/*.jpg
+assets/*.png
+assets/*.wav
+assets/sfx/
+.hyperframes/
