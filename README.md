@@ -18,3 +18,14 @@ python3 score.py
 ```
 
 Needs Node, Python 3 with numpy, ffmpeg and Playwright's Chromium. The rendered videos aren't kept in the repository.
+
+# GUERRAB vs the Sahhara
+
+A 60-second 2D anime short in `guerrab/`: a Marrakech water-seller superhero fights a witch who steals the city's water. Everything is drawn in code on a 2D canvas, with an original synthesised score.
+
+- `art.js`: cel-shading, character rigs, Marrakech backgrounds, effects and the water dragon.
+- `film.js`: the 13 shots, timing, camera and subtitles (Darija and English).
+- `score.py`: music and sound effects (needs numpy).
+- `build.sh`: renders the whole film (about 4 minutes on 4 cores). `node render.js stills 21 46.5` previews single frames.
+
+Fonts: Reem Kufi and Bangers (SIL Open Font License, in `guerrab/fonts/`).
