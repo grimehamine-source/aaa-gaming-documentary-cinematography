@@ -177,7 +177,7 @@ function chain(x, y, ang, len, n, t, amp, ph) { const p = [[x, y]]; for (let i =
 function cape(a, b, wind, t, o) { // wind: direction angle; 1.57 hangs straight down
   const len = o.len ?? 390, A = chain(...a, wind - .3, len, 6, t, o.flap ?? .2, 0), B = chain(...b, wind + .26, len * .94, 6, t, o.flap ?? .2, .7), M = A.map((p, i) => mix(p, B[i], .5));
   const e = [A[6], A[6], mix(A[6], mix(M[6], M[5], .35), .5), M[6], M[6], mix(B[6], mix(M[6], M[5], .4), .5), B[6], B[6]];
-  cel(sp([...A.slice(0, 6), ...e, ...B.slice(0, 6).reverse()]), o.col || '#1177a8', { lw: 4.5 });
+  cel(sp([...A.slice(0, 6), ...e, ...B.slice(0, 6).reverse()]), o.col || '#8f1a1c', { lw: 4.5 });
   for (const k of [.28, .52, .76]) line(A.slice(1, 6).map((p, i) => mix(p, B[i + 1], k + sin(t * 5 + i) * .03)), 'rgba(12,14,60,.55)', 5);
   line(e.slice(1), '#f2b632', 5);
 }
@@ -217,7 +217,7 @@ function hero(P, t, o = {}) {
     cel(sp([[-62, -26], [-92, -4], [-102 + s, 44], [-76 + s, 74], [-46, 58], [-36, 12], [-44, -20]]), '#5b341f', { lw: 4 }); line([[-84, 16], [-78, 46]], '#a06a3e', 4);
     line([[-44, -158], [6, -76], [50, -40]], '#140a1e', 13); line([[-44, -158], [6, -76], [50, -40]], '#8a4d22', 7);
     [[-34, -138], [-14, -108], [8, -78], [32, -54]].forEach(([x, y], i) => brass(x, y + abs(sin(t * 9 + i)) * 3, 16));
-    cel(sp([[-46, -152], [-28, -176], [24, -178], [46, -152], [10, -136], [-20, -138]]), o.col || '#1177a8', { lw: 4 }); brass(6, -146, 10);
+    cel(sp([[-46, -152], [-28, -176], [24, -178], [46, -152], [10, -136], [-20, -138]]), o.col || '#8f1a1c', { lw: 4 }); brass(6, -146, 10);
   });
   const N = R(2, -206); grp(N[0], N[1], ln * .5 + P.hd, .94, () => heroHead(t, o));
   const nh = arm(nS, P.n, 0); if (o.cup) { brass(nh[0] + 4, nh[1], 34); if (o.cupGlow) glow(nh[0], nh[1], 170 * o.cupGlow, 'rgba(70,200,255,.95)'); }
