@@ -29,3 +29,9 @@ A 60-second 2D anime short in `guerrab/`: a Marrakech water-seller superhero fig
 - `build.sh`: renders the whole film (about 4 minutes on 4 cores). `node render.js stills 21 46.5` previews single frames.
 
 Fonts: Reem Kufi and Bangers (SIL Open Font License, in `guerrab/fonts/`).
+
+### AI fight shots
+
+`guerrab/cut.py` cuts AI-generated clips (`guerrab/ai/teaser.mp4`, `guerrab/ai/duel.mp4`, not in git) into the drawn film,
+re-timed to the score. The cut list is `guerrab/cuts.json`: film start, film end, clip, clip in, clip out.
+Run `node render.js video 24 4` first (it makes `raw.mp4`), then `python3 cut.py`.
