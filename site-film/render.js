@@ -1,5 +1,6 @@
 // Renders the landing page's scroll film from site-film/scene.html.
 // Usage: node site-film/render.js stills 0 .5 1 ...   -> previews in stills/
+//        node site-film/render.js labels 88 132      -> refreshes label positions in film.json for those frames
 //        node site-film/render.js film [frames/clip]  -> site/assets/clip-*.mp4, still-*.webp, film.json
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -24,9 +25,13 @@ const CLIPS = 4;
   await page.goto('http://localhost:8766/site-film/scene.html');
   await page.waitForFunction('window.ready === true', null, { timeout: 300000 });
   // points the page's labels are pinned to, picked in the frame where the land is finished
-  await page.evaluate(() => { renderAt(1); setAnchor('peak', pick(.775, .1)); setAnchor('forest', pick(.27, .4)); setAnchor('shore', pick(.79, .64)); });
+  await page.evaluate(m => { window.dry = m === 'labels'; renderAt(1); setAnchor('peak', pick(.775, .1)); setAnchor('forest', pick(.27, .4)); setAnchor('shore', pick(.69, .625)); }, mode);
   const GRADE = "eq=contrast=1.05:saturation=1.06,colorbalance=rs=.02:bs=.01:rh=.03:bh=-.04,vignette=PI/7";
-  if (mode === 'stills') {
+  if (mode === 'labels') {
+    const file = path.join(out, 'film.json'), film = JSON.parse(fs.readFileSync(file)), n = film.perClip;
+    for (let i = +process.argv[3]; i <= +process.argv[4]; i++) { const c = Math.floor(i / n); film.frames[i] = await page.evaluate(t => renderAt(t), c + (i - c * n) / (n - 1)); }
+    fs.writeFileSync(file, JSON.stringify(film));
+  } else if (mode === 'stills') {
     fs.mkdirSync(path.join(root, 'stills'), { recursive: true });
     console.log('trees', await page.evaluate('TREES'));
     for (const t of process.argv.slice(3).map(Number)) {
@@ -49,7 +54,7 @@ const CLIPS = 4;
     }
     const x = ['-an', '-c:v', 'libx264', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
     for (let c = 1; c <= CLIPS; c++) {
-      await run(['-i', path.join(root, `master-${c}.mp4`), '-vf', GRADE, '-crf', '24', ...x, path.join(out, `clip-${c}.mp4`)]);
+      await run(['-i', path.join(root, `master-${c}.mp4`), '-vf', GRADE, '-crf', ['25', '27', '30', '27'][c - 1], ...x, path.join(out, `clip-${c}.mp4`)]);
       await run(['-i', path.join(root, `master-${c}.mp4`), '-vf', GRADE + ',scale=1280:-2', '-crf', '25', ...x, path.join(out, `clip-${c}-m.mp4`)]);
     }
     for (let c = 0; c <= CLIPS; c++) await run(['-i', path.join(root, 'stills', `joint-${c}.jpg`), '-vf', GRADE, '-quality', '84', path.join(out, `still-${c}.webp`)]);

@@ -288,7 +288,7 @@ window.renderAt = function (t) {
   water.material.uniforms.time.value = t * 5;
   dust.visible = t > 1.5 && t < 2.6; dust.material.opacity = .7 * sstep(1.5, 1.8, t) * (1 - sstep(2.3, 2.6, t));
   if (dust.visible) { for (let i = 0; i < DN; i++) { const d = dseed[i], tt = t * 1.2; dpos[i * 3] = RUINS.x + d[0] + Math.sin(tt + d[3]) * 3; dpos[i * 3 + 1] = RY + 2 + ((d[1] + tt * 4) % 40); dpos[i * 3 + 2] = RUINS.y + d[2] + Math.cos(tt * .7 + d[3]) * 3; } dg.attributes.position.needsUpdate = true; }
-  composer.render();
+  if (!window.dry) composer.render();   // dry: only positions are wanted
   const out = { elev: +v.elev.toFixed(1) }; camera.updateMatrixWorld();
   for (const k in ANCHORS) if (ANCHORS[k]) { const q = new THREE.Vector3(...ANCHORS[k]).project(camera); out[k] = [+((q.x + 1) / 2).toFixed(4), +((1 - q.y) / 2).toFixed(4), q.z < 1 ? 1 : 0]; }
   return out;

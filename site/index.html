@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Forged Worlds: a documentary on the art of building virtual lands</title>
+<meta name="claude:search" content="Landing page for Forged Worlds, a 56-second film about how virtual lands are made. Scrolling forges a dark grid into mountains, forest, ruins and a lake, then moves through chapters on land, light and water. Includes the film with shot-by-shot playback and the commands to render it. A cinematic scroll story, or scrollytelling site.">
 <meta name="description" content="A 56-second film about how virtual lands are made. Scroll to forge one from an empty plane, then watch it.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23120d0a'/%3E%3Crect x='13' y='5' width='6' height='19' fill='%23ece4d3'/%3E%3Crect x='6' y='24' width='20' height='3' fill='%23ff7a2f'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="assets/still-0.webp">
@@ -20,9 +21,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--ember);outline-offset:4px;border-radius:2px}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:.92;letter-spacing:-.012em;text-wrap:balance}
 
-nav{position:fixed;z-index:20;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);transition:color .4s}
+nav{position:fixed;z-index:20;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);transition:color .3s,background .3s}
 nav::before{content:"";position:absolute;inset:0 0 -50px;z-index:-1;background:linear-gradient(rgba(12,8,6,.6),transparent);transition:opacity .4s;pointer-events:none}
-nav.on-stone{color:var(--ink)} nav.on-stone::before{opacity:0}
+nav.solid{background:var(--ink)} nav.solid::before,nav.on-stone::before{opacity:0} nav.on-stone{color:var(--ink);background:var(--stone)}
 nav .mark{font:600 23px/1 var(--display);text-decoration:none;opacity:0;transition:opacity .4s;padding:10px 0}
 nav.past .mark{opacity:1}
 nav .links{display:flex;gap:28px;align-items:center;font-size:15px;font-weight:500}
@@ -64,6 +65,7 @@ nav.on-stone .play{background:var(--ink);color:var(--bone)} nav.on-stone .play:h
 .pin span{position:absolute;bottom:49px;left:0;width:max-content;max-width:190px;padding:8px 12px 9px;background:rgba(20,14,10,.84);font-size:14px;line-height:1.3;font-weight:500}
 .pin b{display:block;color:var(--ember);font-weight:600}
 .pin.flip span{left:auto;right:0}
+.pin.down::after{bottom:auto;top:4px}.pin.down span{bottom:auto;top:49px}
 
 #light .scrim{background:linear-gradient(100deg,rgba(10,8,6,.78),rgba(10,8,6,.25) 34%,transparent 48%),radial-gradient(46% 64% at 100% 100%,rgba(10,8,6,.86) 30%,transparent 90%)}
 #light .txt{position:absolute;left:var(--pad);top:15vh;max-width:min(30vw,520px)}
@@ -75,8 +77,8 @@ nav.on-stone .play{background:var(--ink);color:var(--bone)} nav.on-stone .play:h
 /* water: the line stands on the waterline and is reflected in the lake */
 #water .scrim{background:linear-gradient(transparent 40%,rgba(12,10,6,.5) 62%,rgba(12,10,6,.62) 72%,rgba(12,10,6,.3))}
 #water h2{position:absolute;left:0;right:0;top:0;text-align:center;font-size:clamp(50px,9.6vw,196px);line-height:1;height:0}
-#water h2 span,#water .mirror{position:absolute;left:0;right:0;bottom:-.27em}
-#water .mirror{font:inherit;transform:scaleY(-.82);transform-origin:50% calc(100% - .27em);opacity:.62;filter:url(#ripple) blur(1px);-webkit-mask:linear-gradient(transparent 5%,#000 60%);mask:linear-gradient(transparent 5%,#000 60%)}
+#water h2 span,#water .mirror{position:absolute;left:0;right:0;bottom:-.14em}
+#water .mirror{font:inherit;transform:scaleY(-.82);transform-origin:50% calc(100% - .14em);opacity:.72;filter:url(#ripple) blur(1px);-webkit-mask:linear-gradient(transparent -25%,#000 45%);mask:linear-gradient(transparent -25%,#000 45%)}
 #water .say{position:absolute;left:0;right:0;bottom:var(--pad);margin:0 auto;text-align:center}
 
 #end .scrim{background:linear-gradient(transparent 45%,rgba(14,22,32,.7))}
@@ -118,7 +120,9 @@ dialog .close{position:absolute;top:12px;right:var(--pad);min-height:44px;paddin
   #hero h1{font-size:min(23vw,120px)}
   #hero h1 span{left:0!important;right:0!important;text-align:center}
   #hero h1 .l{bottom:1.12em} #hero h1 .r{bottom:.36em}
-  #hero p{max-width:12em;font-size:18px}
+  #hero p{max-width:none;font-size:18px;right:var(--pad);bottom:calc(var(--pad) + 66px)}
+  #hero .hint{right:auto;left:var(--pad);flex-direction:row-reverse}
+  #water .say{padding:0 var(--pad)}
   #plane h2{font-size:15vw}
   #light .txt{top:auto;bottom:calc(var(--pad) + 128px);max-width:none;right:var(--pad)}
   #light .scrim{background:linear-gradient(transparent 38%,rgba(10,8,6,.86) 72%)}
@@ -155,7 +159,7 @@ dialog .close{position:absolute;top:12px;right:var(--pad);min-height:44px;paddin
       <h2 class="big">Every world begins as an empty plane.</h2></div>
 
     <div class="layer" id="land"><div class="scrim"></div>
-      <div class="pin flip" data-a="peak"><span><b>Mountains</b>Layered noise, no scans</span></div>
+      <div class="pin down" data-a="peak"><span><b>Mountains</b>Layered noise, no scans</span></div>
       <div class="pin" data-a="forest"><span><b>Forest</b>14,000 trees, one model</span></div>
       <div class="pin" data-a="mono"><span><b>Ruins</b>Fourteen columns, one monolith</span></div>
       <div class="pin flip" data-a="shore"><span><b>Shore</b>Wherever the land meets height zero</span></div>
@@ -220,9 +224,9 @@ const PHONE = innerWidth <= 820 || (matchMedia("(pointer: coarse)").matches && M
 //
 // Call film.draw(t) every animation frame with the eased scroll time. It draws the nearest still until a clip
 // is ready, and keeps drawing stills where WebCodecs is missing, so the stage is never blank.
-const MP4BOX = new URL('assets/mp4box.all.min.js', location.href).href;
+const MP4BOX = 'assets/mp4box.all.min.js';   // put into the worker's own source, so it needs no script access from there
 
-const WORKER = `importScripts('${MP4BOX}');
+const WORKER = `
 onmessage = async ({ data: { id, url, maxW } }) => {
   try {
     const res = await fetch(url); if (!res.ok) throw Error(res.status + ' ' + url);
@@ -254,13 +258,14 @@ onmessage = async ({ data: { id, url, maxW } }) => {
 };`;
 
 function createFilm(canvas, { clips, stills = [], focus = () => .5, focusY = () => .5, fit = 'cover', background = null }) {
-  const cx = canvas.getContext('2d'), abs = u => new URL(u, location.href).href;
+  const cx = canvas.getContext('2d'), abs = u => new URL(u, document.baseURI).href;
   const clip = clips.map(() => ({ blobs: [], count: 0, ready: false })), pics = stills.map(src => { const im = new Image(); im.src = src; return im; });
   const bmp = new Map(), loading = new Set(), KEEP = 40; let last = 0, dir = 1;
   const film = { progress: 0, ready: false, error: null, draw, clips: clip };
 
   if ('VideoDecoder' in window && 'OffscreenCanvas' in window) {
-    const w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })));
+    fetch(MP4BOX).then(r => { if (!r.ok) throw Error(r.status + ' ' + MP4BOX); return r.text(); }).then(lib => {
+    const w = new Worker(URL.createObjectURL(new Blob([lib, '\n', WORKER], { type: 'text/javascript' })));
     const maxW = PHONE ? 1280 : 1920;
     const next = id => id < clips.length ? w.postMessage({ id, url: abs(clips[id]), maxW }) : (film.ready = true, w.terminate());
     w.onmessage = ({ data: d }) => { const c = clip[d.id];
@@ -270,7 +275,9 @@ function createFilm(canvas, { clips, stills = [], focus = () => .5, focusY = () 
       if (d.done) { c.count = d.done; c.ready = true; next(d.id + 1); }
       film.progress = clip.reduce((s, c) => s + (c.ready ? 1 : c.count ? c.blobs.length / c.count : 0), 0) / clips.length;
     };
+    w.onerror = e => { film.error = e.message || 'worker failed: showing stills'; w.terminate(); };
     next(0);
+    }).catch(e => { film.error = String(e); });
   } else film.error = 'WebCodecs missing: showing stills';
 
   function get(k, i) {
@@ -346,19 +353,23 @@ function tick(now) {
   if (on.hero.v) { const o = on.hero.o * move; $('#hero .l').style.transform = `translateX(${-o * 9}vw)`; $('#hero .r').style.transform = `translateX(${o * 9}vw)`; }
   if (on.plane.v) { $('#plane .scrim').style.opacity = on.plane.i; words.forEach((w, i) => { const q = ease(clamp(seg(s, 1.1, 1.75) * 1.9 - i / words.length * .9)); w.style.opacity = q; w.style.transform = `translateY(${(1 - q) * .35 * move}em)`; }); }
   for (const id of ['land', 'light', 'end']) if (on[id].v) $(`#${id} .txt`).style.transform = `translateY(${((1 - on[id].i) * 40 - on[id].o * 40) * move}px)`;
-  if (on.land.v) pins.forEach((p, i) => { const a = f && f[p.dataset.a], x = a && fx(a[0]), y = a && fy(a[1]), show = a && a[2] && x > 12 && x < W - 12 && y > 130;
+  if (on.land.v) pins.forEach((p, i) => { const a = f && f[p.dataset.a], x = a && fx(a[0]), y = a && fy(a[1]), show = a && a[2] && x > 12 && x < W - 12 && y > (p.classList.contains('down') ? 64 : 130);
     const q = ease(seg(s, 4.05 + i * .1, 4.3 + i * .1)); p.style.visibility = show && q > 0 ? 'inherit' : 'hidden'; if (show) { p.style.opacity = q; p.style.transform = `translate(${x}px,${y}px)`; } });
   if (on.light.v && f) { const r = f.elev * Math.PI / 180; $('#elev').textContent = Math.round(f.elev) + '°'; $('#sundot').setAttribute('cx', 150 - Math.cos(r) * 130); $('#sundot').setAttribute('cy', 106 - Math.sin(r) * 130); }
   if (!hinted) { const p = film.clips[0].count ? film.clips[0].blobs.length / film.clips[0].count : 0, busy = !film.clips[0].ready && !film.error; $('#hint').textContent = busy ? `Heating the forge, ${Math.round(p * 100)}%` : 'Scroll to forge one'; hinted = !busy; }
   nav.classList.toggle('past', s > .7);
-  const m = $('#shots').getBoundingClientRect(); nav.classList.toggle('on-stone', m.top < 40 && m.bottom > 40);
+  const m = $('#shots').getBoundingClientRect(); const nh = nav.offsetHeight; nav.classList.toggle('on-stone', m.top < nh && m.bottom > nh); nav.classList.toggle('solid', m.bottom <= nh);
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
 // ---------- player ----------
 const dlg = $('#player'), vid = $('#player video');
-$$('[data-play]').forEach(b => b.addEventListener('click', () => { dlg.showModal(); const at = +b.dataset.play, go = () => { vid.currentTime = at; vid.play().catch(() => {}); };
+// Jumping to a shot needs a server that can send part of a file. Where it can't, fetch the whole film first.
+let source = null;
+const prepare = () => source ??= fetch(vid.src, { headers: { Range: 'bytes=0-1' } }).then(async r => { if (r.status === 206) return; vid.src = URL.createObjectURL(await r.blob()); }).catch(() => {});
+$$('[data-play]').forEach(b => b.addEventListener('click', async () => { dlg.showModal(); const at = +b.dataset.play; if (at) await prepare(); if (!dlg.open) return;
+  const go = () => { vid.currentTime = at; vid.play().catch(() => {}); };
   if (vid.readyState) go(); else { vid.addEventListener('loadedmetadata', go, { once: true }); vid.load(); } }));
 $('#player .close').onclick = () => dlg.close(); dlg.addEventListener('close', () => vid.pause()); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 </script>
