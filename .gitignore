@@ -5,3 +5,4 @@ node_modules/
 stills/
 .env
 parts/
+!site/assets/*.mp4

@@ -17,4 +17,18 @@ python3 score.py
 ./finish.sh
 ```
 
-Needs Node, Python 3 with numpy, ffmpeg and Playwright's Chromium. The rendered videos aren't kept in the repository.
+Needs Node, Python 3 with numpy, ffmpeg and Playwright's Chromium. The full-size rendered videos aren't kept in the repository; the landing page has web-sized copies.
+
+## Landing page
+
+`site/` is a scroll-driven landing page: scrolling forges the world out of an empty plane, then moves through the film's chapters. It's plain HTML with no build step.
+
+```bash
+cd site && python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+It has to be served over http, because the scroll film is fetched. To host it, publish the `site/` folder on any static host.
+
+- `site-film/scene.html`: the scroll film's scene, a variant of `scene.html` with one continuous camera move and the forging effect.
+- `node site-film/render.js stills 0 .3 1 2 3 4`: quick previews into `stills/`.
+- `node site-film/render.js film`: re-renders the four clips, their posters and the label positions into `site/assets/`.

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forged Worlds: a documentary on the art of building virtual lands</title>
+<meta name="description" content="A 56-second film about how virtual lands are made. Scroll to forge one from an empty plane, then watch it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23120d0a'/%3E%3Crect x='13' y='5' width='6' height='19' fill='%23ece4d3'/%3E%3Crect x='6' y='24' width='20' height='3' fill='%23ff7a2f'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/still-0.webp">
+<style>
+@font-face{font-family:Grenze;font-weight:500;font-display:swap;src:url(assets/fonts/grenze-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Grenze;font-weight:600;font-display:swap;src:url(assets/fonts/grenze-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:400 700;font-display:swap;src:url(assets/fonts/instrument-sans-latin-wght-normal.woff2) format("woff2")}
+:root{--coal:#0c0806;--bone:#f0e8d8;--ember:#ff8038;--stone:#cfc4ae;--ink:#1d1611;--ink2:#54473a;--display:Grenze,"Iowan Old Style",Georgia,serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--pad:clamp(20px,2.6vw,44px)}
+html,body{background:var(--coal)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.5 var(--sans);color:var(--bone);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ember);outline-offset:4px;border-radius:2px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:.92;letter-spacing:-.012em;text-wrap:balance}
+
+nav{position:fixed;z-index:20;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);transition:color .4s}
+nav::before{content:"";position:absolute;inset:0 0 -50px;z-index:-1;background:linear-gradient(rgba(12,8,6,.6),transparent);transition:opacity .4s;pointer-events:none}
+nav.on-stone{color:var(--ink)} nav.on-stone::before{opacity:0}
+nav .mark{font:600 23px/1 var(--display);text-decoration:none;opacity:0;transition:opacity .4s;padding:10px 0}
+nav.past .mark{opacity:1}
+nav .links{display:flex;gap:28px;align-items:center;font-size:15px;font-weight:500}
+nav .links a{text-decoration:none;padding:12px 0}
+nav .links a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--ember)}
+.play{display:inline-flex;align-items:center;gap:11px;min-height:44px;padding:0 20px 0 17px;background:var(--bone);color:var(--ink);font-weight:600;font-size:15px;border-radius:2px;transition:background .2s,color .2s}
+.play:hover{background:var(--ember)}
+.play svg{width:12px;height:14px;fill:currentColor}
+nav.on-stone .play{background:var(--ink);color:var(--bone)} nav.on-stone .play:hover{background:var(--ember);color:var(--ink)}
+
+#story{position:relative;height:1240vh;height:1240svh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--coal) url(assets/still-0.webp) center/cover}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.layer{position:absolute;inset:0;visibility:hidden;pointer-events:none;will-change:opacity}
+.layer a,.layer button{pointer-events:auto}
+.scrim{position:absolute;inset:0;pointer-events:none}
+
+/* hero: the monolith stands between the two words */
+#hero h1{position:absolute;left:0;right:0;top:0;height:0;font-size:clamp(60px,13.2vw,280px);line-height:1;letter-spacing:-.02em}
+#hero h1 span{position:absolute;bottom:-.24em;white-space:nowrap}
+#hero h1 .l{right:calc(50% + 3.4vw)} #hero h1 .r{left:calc(50% + 3.4vw)}
+#hero p{position:absolute;left:var(--pad);bottom:var(--pad);font-size:clamp(18px,1.45vw,24px);line-height:1.35;max-width:17em}
+#hero .hint{position:absolute;right:var(--pad);bottom:var(--pad);display:flex;gap:14px;align-items:center;font-size:15px;font-weight:500}
+.hint i{display:block;width:1px;height:46px;background:linear-gradient(var(--ember) 0 0) 0 -46px/1px 46px no-repeat rgba(240,232,216,.35);animation:drip 2s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes drip{60%,100%{background-position:0 46px}}
+
+.big{font-size:clamp(46px,8.4vw,168px)}
+.mid{font-size:clamp(44px,6.2vw,120px)}
+.say{font-size:clamp(18px,1.6vw,26px);line-height:1.35;max-width:21em;margin-top:.8em;text-wrap:pretty}
+#plane .scrim{background:linear-gradient(transparent 52%,rgba(12,8,6,.72))}
+#plane h2{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 6px)}
+#plane h2 span{display:inline-block;will-change:transform,opacity}
+
+#land .scrim{background:radial-gradient(70% 70% at 8% 100%,rgba(16,26,36,.66),transparent 75%)}
+#land .txt{position:absolute;left:var(--pad);bottom:var(--pad)}
+.pin{position:absolute;left:0;top:0;will-change:transform}
+.pin::before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;background:var(--ember);rotate:45deg}
+.pin::after{content:"";position:absolute;left:-.5px;bottom:4px;width:1px;height:46px;background:var(--bone)}
+.pin span{position:absolute;bottom:49px;left:0;width:max-content;max-width:190px;padding:8px 12px 9px;background:rgba(20,14,10,.84);font-size:14px;line-height:1.3;font-weight:500}
+.pin b{display:block;color:var(--ember);font-weight:600}
+.pin.flip span{left:auto;right:0}
+
+#light .scrim{background:linear-gradient(100deg,rgba(10,8,6,.78),rgba(10,8,6,.25) 34%,transparent 48%),radial-gradient(38% 50% at 100% 100%,rgba(10,8,6,.7),transparent 80%)}
+#light .txt{position:absolute;left:var(--pad);top:15vh;max-width:min(30vw,520px)}
+.sun{position:absolute;right:var(--pad);bottom:var(--pad);width:min(300px,24vw)}
+.sun svg{display:block;width:100%;overflow:visible}
+.sun output{font:600 clamp(38px,3.4vw,60px)/1 var(--display);font-variant-numeric:tabular-nums;display:block;margin-top:12px}
+.sun small{font-size:15px;font-weight:500}
+
+/* water: the line stands on the waterline and is reflected in the lake */
+#water .scrim{background:linear-gradient(transparent 40%,rgba(12,10,6,.5) 62%,rgba(12,10,6,.62) 72%,rgba(12,10,6,.3))}
+#water h2{position:absolute;left:0;right:0;top:0;text-align:center;font-size:clamp(50px,9.6vw,196px);line-height:1;height:0}
+#water h2 span,#water .mirror{position:absolute;left:0;right:0;bottom:-.27em}
+#water .mirror{font:inherit;transform:scaleY(-.82);transform-origin:50% calc(100% - .27em);opacity:.42;filter:blur(1.6px) url(#ripple);-webkit-mask:linear-gradient(transparent 15%,#000 85%);mask:linear-gradient(transparent 15%,#000 85%)}
+#water .say{position:absolute;left:0;right:0;bottom:var(--pad);margin:0 auto;text-align:center}
+
+#end .scrim{background:linear-gradient(transparent 45%,rgba(14,22,32,.7))}
+#end .txt{position:absolute;left:var(--pad);right:var(--pad);bottom:max(9vh,var(--pad));display:flex;justify-content:space-between;align-items:flex-end;gap:32px 60px;flex-wrap:wrap}
+.play.xl{min-height:64px;padding:0 32px 0 28px;font-size:20px;gap:15px}.play.xl svg{width:16px;height:19px}
+
+/* after the film */
+main{position:relative;z-index:5;background:var(--stone);color:var(--ink)}
+section{padding:clamp(80px,11vw,170px) var(--pad)}
+.shots h2,.make h2{font-size:clamp(42px,6.2vw,112px);max-width:11em}
+.shots ol{list-style:none;margin-top:clamp(40px,5vw,84px);border-top:1px solid rgba(29,22,17,.35)}
+.shots li{border-bottom:1px solid rgba(29,22,17,.35)}
+.shots button{display:grid;grid-template-columns:clamp(200px,30vw,520px) minmax(0,1fr) auto;gap:clamp(20px,3.4vw,60px);align-items:center;width:100%;text-align:left;padding:18px 0}
+.shots .pic{overflow:hidden;aspect-ratio:1920/804;background:var(--ink)}
+.shots img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(1.12);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.shots button:hover img{transform:scale(1.045)}
+.shots strong{display:block;font:600 clamp(30px,3.3vw,58px)/.95 var(--display)}
+.shots em{display:block;font-style:normal;color:var(--ink2);margin-top:10px;max-width:28em}
+.shots .time{display:flex;align-items:center;gap:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.shots .time svg{width:11px;height:13px;fill:currentColor}
+.shots button:hover .time{text-decoration:underline;text-decoration-color:#c94f10;text-decoration-thickness:2px;text-underline-offset:5px}
+.make{background:var(--ink);color:var(--bone);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:50px clamp(40px,7vw,130px);align-items:start}
+.make p{max-width:32em;margin-top:26px;color:#d3c8b5}
+.make .out{display:inline-flex;align-items:center;min-height:44px;margin-top:22px;font-weight:600;text-decoration-color:var(--ember);text-decoration-thickness:2px;text-underline-offset:6px}
+.make dl{border-top:1px solid rgba(240,232,216,.25)}
+.make dl div{padding:20px 0;border-bottom:1px solid rgba(240,232,216,.25);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 28px;align-items:baseline}
+.make code{font:500 15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#ffa36c;overflow-wrap:anywhere}
+.make dd{color:#d3c8b5;font-size:16px}
+footer{background:var(--ink);color:#a99c89;font-size:14px;padding:26px var(--pad) 34px}
+
+dialog{border:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;color:var(--bone)}
+dialog[open]{display:grid;place-items:center}
+dialog::backdrop{background:rgba(6,4,3,.95)}
+dialog video{width:min(100vw,calc((100dvh - 130px)*16/9));aspect-ratio:16/9;background:#000;display:block}
+dialog .close{position:absolute;top:12px;right:var(--pad);min-height:44px;padding:0 6px;font-weight:600}
+
+@media (max-width:820px){
+  nav{padding:10px var(--pad)} nav .links a{display:none}
+  #hero h1{font-size:min(23vw,120px)}
+  #hero h1 span{left:0!important;right:0!important;text-align:center}
+  #hero h1 .l{bottom:1.12em} #hero h1 .r{bottom:.36em}
+  #hero p{max-width:12em;font-size:18px}
+  #plane h2{font-size:15vw}
+  #light .txt{top:auto;bottom:calc(var(--pad) + 128px);max-width:none;right:var(--pad)}
+  #light .scrim{background:linear-gradient(transparent 38%,rgba(10,8,6,.86) 72%)}
+  .sun{left:var(--pad);right:var(--pad);width:auto;display:flex;align-items:center;gap:16px}.sun svg{width:120px}.sun output{margin:0;font-size:40px}
+  .say{font-size:18px}
+  #water h2{font-size:21vw}
+  .shots button{grid-template-columns:1fr auto;gap:12px 16px;padding:18px 0 24px}.shots .pic{grid-column:1/-1}
+  .make{grid-template-columns:minmax(0,1fr)}.make dl div{grid-template-columns:1fr}
+}
+@media (max-height:560px) and (min-width:560px){#light .txt{top:70px}.mid{font-size:44px}.say{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.hint i{animation:none}.shots img{transition:none}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Main">
+  <a class="mark" href="#story">Forged Worlds</a>
+  <div class="links">
+    <a href="#shots">The shots</a><a href="#make">How it’s made</a>
+    <button class="play" data-play="0"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>Watch the film</button>
+  </div>
+</nav>
+
+<div id="story">
+  <div class="stage">
+    <canvas id="film" role="img" aria-label="A dark, empty grid with a single monolith is forged into a landscape of mountains, forest, ruins and a lake as you scroll."></canvas>
+
+    <div class="layer" id="hero" style="visibility:visible">
+      <h1 aria-label="Forged Worlds"><span class="l" aria-hidden="true">FORGED</span><span class="r" aria-hidden="true">WORLDS</span></h1>
+      <p>A documentary on the art of building virtual lands</p>
+      <div class="hint"><span id="hint">Scroll to forge one</span><i></i></div>
+    </div>
+
+    <div class="layer" id="plane"><div class="scrim"></div>
+      <h2 class="big">Every world begins as an empty plane.</h2></div>
+
+    <div class="layer" id="land"><div class="scrim"></div>
+      <div class="pin flip" data-a="peak"><span><b>Mountains</b>Layered noise, no scans</span></div>
+      <div class="pin" data-a="forest"><span><b>Forest</b>14,000 trees, one model</span></div>
+      <div class="pin" data-a="mono"><span><b>Ruins</b>Fourteen columns, one monolith</span></div>
+      <div class="pin flip" data-a="shore"><span><b>Shore</b>Wherever the land meets height zero</span></div>
+      <div class="txt"><h2 class="big">The land</h2><p class="say">Every horizon here was shaped by hand — and by algorithm.</p></div></div>
+
+    <div class="layer" id="light"><div class="scrim"></div>
+      <div class="txt"><h2 class="big">The light</h2><p class="say">Light is not decoration. It is the story’s first sentence.</p></div>
+      <div class="sun"><svg viewBox="0 0 300 116" aria-hidden="true"><path d="M20 106A130 130 0 0 1 280 106" fill="none" stroke="#f0e8d8" stroke-opacity=".4"/><path d="M0 106H300" stroke="#f0e8d8" stroke-opacity=".7"/><circle id="sundot" r="9" fill="#ff8038"/></svg>
+        <div><output id="elev">0°</output><small>sun above the horizon</small></div></div></div>
+
+    <div class="layer" id="water"><div class="scrim"></div>
+      <h2><span>The water</span><div class="mirror" aria-hidden="true">The water</div></h2>
+      <p class="say">Reflections double the world — and the work.</p></div>
+
+    <div class="layer" id="end"><div class="scrim"></div>
+      <div class="txt"><h2 class="big">Now see it move.</h2>
+        <button class="play xl" data-play="0"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>Watch the film, 56 seconds</button></div></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ripple" x="-5%" width="110%"><feTurbulence type="fractalNoise" baseFrequency=".004 .09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter></svg>
+  </div>
+</div>
+
+<main>
+  <section class="shots" id="shots">
+    <h2>Five shots, one invented place</h2>
+    <ol>
+      <li><button data-play="0"><span class="pic"><img src="assets/shot-1.webp" alt="" loading="lazy" width="960" height="402"></span><span><strong>Opening</strong><em>First light over the lake, and the title.</em></span><span class="time"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>0:00</span></button></li>
+      <li><button data-play="10"><span class="pic"><img src="assets/shot-2.webp" alt="" loading="lazy" width="960" height="402"></span><span><strong>The land</strong><em>A slow flight over the hills and the water’s edge.</em></span><span class="time"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>0:10</span></button></li>
+      <li><button data-play="21"><span class="pic"><img src="assets/shot-3.webp" alt="" loading="lazy" width="960" height="402"></span><span><strong>The light</strong><em>Circling the ruins while the sun moves.</em></span><span class="time"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>0:21</span></button></li>
+      <li><button data-play="33"><span class="pic"><img src="assets/shot-4.webp" alt="" loading="lazy" width="960" height="402"></span><span><strong>The water</strong><em>Low across the lake, toward the columns.</em></span><span class="time"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>0:33</span></button></li>
+      <li><button data-play="44"><span class="pic"><img src="assets/shot-5.webp" alt="" loading="lazy" width="960" height="402"></span><span><strong>Farewell</strong><em>Rising until the ruins are a detail.</em></span><span class="time"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>0:44</span></button></li>
+    </ol>
+  </section>
+  <section class="make" id="make">
+    <div><h2>Forge it yourself</h2>
+      <p>The whole film is code: the terrain, the trees, the camera and the score. It uses free, open-source tools, and no real game’s names, logos or characters.</p>
+      <a class="out" href="https://github.com/grimehamine-source/aaa-gaming-documentary-cinematography">Get the source on GitHub</a></div>
+    <dl>
+      <div><dt><code>npm install</code></dt><dd>Fetches Three.js, which draws the world.</dd></div>
+      <div><dt><code>node render.js video 24</code></dt><dd>Renders all 1,344 frames, one at a time. About 25 minutes, no graphics card needed.</dd></div>
+      <div><dt><code>python3 score.py</code></dt><dd>Composes the ambient score from pure tones and noise.</dd></div>
+      <div><dt><code>./finish.sh</code></dt><dd>Grades the picture, adds the score and exports the film.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer>Forged Worlds is an original, invented world.</footer>
+
+<dialog id="player" aria-label="Forged Worlds, the film"><button class="close">Close</button><video controls playsinline preload="none" src="assets/forged-worlds.mp4" poster="assets/shot-1.webp"></video></dialog>
+
+<script type="module">
+// Scroll-scrubbed film on a canvas. One film = one or more clips that join end to start.
+//
+//   const film = createFilm(canvas, {
+//     clips:  ['assets/clip-1.mp4', 'assets/clip-2.mp4'],
+//     stills: ['assets/still-1.webp', 'assets/still-2.webp', 'assets/still-3.webp'],  // clips.length + 1
+//     focus:  t => 0.5,          // optional: which part of the picture (0 left .. 1 right) stays in view on narrow screens
+//     fit:    'cover',           // or 'contain'
+//   });
+//   film.draw(t);                // t runs from 0 to clips.length: 0 = still 1, 1 = still 2, 1.5 = halfway through clip 2
+//   film.progress                // 0..1, how much is decoded
+//
+// Call film.draw(t) every animation frame with the eased scroll time. It draws the nearest still until a clip
+// is ready, and keeps drawing stills where WebCodecs is missing, so the stage is never blank.
+const MP4BOX = new URL('assets/mp4box.all.min.js', location.href).href;
+
+const WORKER = `importScripts('${MP4BOX}');
+onmessage = async ({ data: { id, url, maxW } }) => {
+  try {
+    const res = await fetch(url); if (!res.ok) throw Error(res.status + ' ' + url);
+    const buf = await res.arrayBuffer(); buf.fileStart = 0;
+    const file = MP4Box.createFile(), jobs = []; let n = 0, dec, failed;
+    file.onError = e => failed = e;
+    file.onReady = info => {
+      const tr = info.videoTracks[0], k = Math.min(1, maxW / tr.video.width);
+      const w = Math.round(tr.video.width * k), h = Math.round(tr.video.height * k);
+      const cv = new OffscreenCanvas(w, h), cx = cv.getContext('2d');
+      postMessage({ id, count: tr.nb_samples });
+      dec = new VideoDecoder({
+        output: f => { cx.drawImage(f, 0, 0, w, h); f.close(); const i = n++;
+          jobs.push(cv.convertToBlob({ type: 'image/jpeg', quality: .9 }).then(blob => postMessage({ id, i, blob }))); },
+        error: e => failed = e });
+      const box = file.getTrackById(tr.id).mdia.minf.stbl.stsd.entries.map(e => e.avcC || e.hvcC || e.vpcC || e.av1C).find(Boolean);
+      const ds = new DataStream(undefined, 0, DataStream.BIG_ENDIAN); box.write(ds);
+      dec.configure({ codec: tr.codec, codedWidth: tr.video.width, codedHeight: tr.video.height, description: new Uint8Array(ds.buffer, 8) });
+      file.setExtractionOptions(tr.id, null, { nbSamples: 100000 }); file.start();
+    };
+    file.onSamples = (_, __, s) => s.forEach(x => dec.decode(new EncodedVideoChunk({
+      type: x.is_sync ? 'key' : 'delta', timestamp: 1e6 * x.cts / x.timescale, duration: 1e6 * x.duration / x.timescale, data: x.data })));
+    file.appendBuffer(buf); file.flush();
+    if (failed) throw failed;
+    await dec.flush(); await Promise.all(jobs);
+    if (failed) throw failed;
+    postMessage({ id, done: n });
+  } catch (e) { postMessage({ id, error: String(e) }); }
+};`;
+
+function createFilm(canvas, { clips, stills = [], focus = () => .5, focusY = () => .5, fit = 'cover', background = null }) {
+  const cx = canvas.getContext('2d'), abs = u => new URL(u, location.href).href;
+  const clip = clips.map(() => ({ blobs: [], count: 0, ready: false })), pics = stills.map(src => { const im = new Image(); im.src = src; return im; });
+  const bmp = new Map(), loading = new Set(), KEEP = 40; let last = 0, dir = 1;
+  const film = { progress: 0, ready: false, error: null, draw, clips: clip };
+
+  if ('VideoDecoder' in window && 'OffscreenCanvas' in window) {
+    const w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })));
+    const maxW = Math.min(innerWidth, innerHeight) < 820 ? 1280 : 1920;
+    const next = id => id < clips.length ? w.postMessage({ id, url: abs(clips[id]), maxW }) : (film.ready = true, w.terminate());
+    w.onmessage = ({ data: d }) => { const c = clip[d.id];
+      if (d.count) c.count = d.count;
+      if (d.blob) c.blobs[d.i] = d.blob;
+      if (d.error) { film.error = d.error; console.warn('film clip', d.id, d.error); next(d.id + 1); }
+      if (d.done) { c.count = d.done; c.ready = true; next(d.id + 1); }
+      film.progress = clip.reduce((s, c) => s + (c.ready ? 1 : c.count ? c.blobs.length / c.count : 0), 0) / clips.length;
+    };
+    next(0);
+  } else film.error = 'WebCodecs missing: showing stills';
+
+  function get(k, i) {
+    const key = k * 1e5 + i, b = bmp.get(key); if (b) return b;
+    const blob = clip[k].blobs[i];
+    if (blob && !loading.has(key)) { loading.add(key); createImageBitmap(blob).then(b => { bmp.set(key, b); loading.delete(key); trim(); }); }
+  }
+  const pos = key => { const k = Math.floor(key / 1e5); return k + (key % 1e5) / Math.max(1, clip[k].count - 1); };
+  function trim() { if (bmp.size <= KEEP) return;
+    [...bmp.keys()].sort((a, b) => Math.abs(pos(b) - last) - Math.abs(pos(a) - last)).slice(0, bmp.size - KEEP).forEach(k => { bmp.get(k).close(); bmp.delete(k); }); }
+
+  function put(im, t, alpha = 1) {
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw) return false;
+    const W = canvas.width, H = canvas.height, s = fit === 'contain' ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih);
+    const w = iw * s, h = ih * s, clampTo = (f, box, size) => size <= box ? (box - size) / 2 : Math.min(0, Math.max(box - size, box / 2 - f * size));
+    cx.globalAlpha = alpha; cx.drawImage(im, clampTo(focus(t), W, w), clampTo(focusY(t), H, h), w, h); cx.globalAlpha = 1; return true;
+  }
+  function draw(t) {
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(canvas.clientWidth * dpr), H = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    t = Math.min(clips.length, Math.max(0, t)); if (t !== last) dir = t > last ? 1 : -1; last = t;
+    const k = Math.min(clips.length - 1, Math.floor(t)), c = clip[k], x = (t - k) * (c.count - 1), i = Math.floor(x), f = x - i;
+    if (c.ready) {
+      for (let n = 1; n <= 6; n++) { const j = i + n * dir; if (j >= 0 && j < c.count) get(k, j); }
+      let j = i, a = get(k, i);                                    // exact frame, else the nearest decoded one
+      for (let n = 1; !a && n < 14; n++) a = bmp.get(k * 1e5 + i - n) || bmp.get(k * 1e5 + i + n);
+      if (a) { if (background) { cx.fillStyle = background; cx.fillRect(0, 0, W, H); } else if (fit === 'contain') cx.clearRect(0, 0, W, H);
+        put(a, t); const b = f > .01 && i + 1 < c.count && get(k, i + 1); if (b) put(b, t, f); return true; }
+    }
+    const pic = pics[Math.round(t)]; if (pic && pic.complete && pic.naturalWidth) { if (fit === 'contain') cx.clearRect(0, 0, W, H); put(pic, t); return true; }
+    return false;
+  }
+  return film;
+}
+
+
+// ---------- timing ----------
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = x => Math.min(1, Math.max(0, x)), seg = (x, a, b) => clamp((x - a) / (b - a)), ease = t => t * t * (3 - 2 * t);
+// [screens scrolled, film time]: flat where people read, steep in between
+const TIME = [[0, 0], [.3, .02], [1.3, .21], [2.3, .315], [3.5, .86], [4, .97], [5.1, 1.04], [6.3, 1.93], [7.4, 2.07], [8.5, 2.95], [9.5, 3.03], [10.8, 3.94], [11.4, 4]];
+const slope = TIME.map((p, i) => { if (!i || i === TIME.length - 1) return 0; const a = (p[1] - TIME[i - 1][1]) / (p[0] - TIME[i - 1][0]), b = (TIME[i + 1][1] - p[1]) / (TIME[i + 1][0] - p[0]); return 2 / (1 / a + 1 / b); });
+function filmTime(s) { if (s <= 0) return 0; const n = TIME.length - 1; if (s >= TIME[n][0]) return TIME[n][1]; let i = 0; while (s > TIME[i + 1][0]) i++;
+  const [x0, y0] = TIME[i], [x1, y1] = TIME[i + 1], h = x1 - x0, u = (s - x0) / h, u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * y0 + (u3 - 2 * u2 + u) * h * slope[i] + (3 * u2 - 2 * u3) * y1 + (u3 - u2) * h * slope[i + 1]; }
+// in from, in to, out from, out to (in screens)
+const WIN = { hero: [-1, -.5, .12, .7], plane: [1.1, 1.65, 2.35, 2.75], land: [3.75, 4.15, 5.1, 5.5], light: [6, 6.4, 7.4, 7.8], water: [8.2, 8.6, 9.5, 9.9], end: [10.5, 11, 99, 100] };
+
+// ---------- film ----------
+const phone = Math.min(innerWidth, innerHeight) < 820, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const film = createFilm($('#film'), { clips: [1, 2, 3, 4].map(i => `assets/clip-${i}${phone ? '-m' : ''}.mp4`), stills: [0, 1, 2, 3, 4].map(i => `assets/still-${i}.webp`) });
+globalThis.film0 = film; let meta = null; fetch('assets/film.json').then(r => r.json()).then(d => meta = d).catch(() => {});
+const frameAt = t => { if (!meta) return null; const k = Math.min(3, Math.floor(t)); return meta.frames[k * meta.perClip + Math.round((t - k) * (meta.perClip - 1))]; };
+
+// ---------- page ----------
+const story = $('#story'), nav = $('#nav'), main = $('main'), layer = Object.fromEntries(Object.keys(WIN).map(k => [k, $('#' + k)]));
+const words = (() => { const h = $('#plane h2'), w = h.textContent.split(' '); h.setAttribute('aria-label', h.textContent); h.innerHTML = w.map(x => `<span aria-hidden="true">${x}</span>`).join(' '); return $$('#plane h2 span'); })();
+const pins = $$('.pin'); let W, H, k, ox, oy, s = null, last = 0, hinted = false;
+function size() { W = $('.stage').clientWidth; H = $('.stage').clientHeight; k = Math.max(W / 1920, H / 1080); ox = (W - 1920 * k) / 2; oy = (H - 1080 * k) / 2;
+  $('#hero h1').style.top = fy(innerWidth > 820 ? .487 : .36) + 'px'; $('#water h2').style.top = fy(.672) + 'px'; }
+const fx = x => ox + x * 1920 * k, fy = y => oy + y * 1080 * k;   // film frame to screen
+addEventListener('resize', size); size();
+
+function tick(now) {
+  const dt = Math.min(64, now - last); last = now;
+  const goal = Math.min(11.4, Math.max(0, -story.getBoundingClientRect().top / H));
+  s = s === null || calm ? goal : s + (goal - s) * (1 - Math.exp(-dt / 120)); if (Math.abs(goal - s) < .0004) s = goal;
+  const t = filmTime(s), f = frameAt(t), on = {};
+  film.draw(t);
+  for (const id in WIN) { const [a, b, c, d] = WIN[id], i = ease(seg(s, a, b)), o = ease(seg(s, c, d)), v = i * (1 - o); on[id] = { i, o, v };
+    layer[id].style.visibility = v > .002 ? 'visible' : 'hidden'; layer[id].style.opacity = id === 'plane' ? 1 - o : v; }
+  const move = calm ? 0 : 1;
+  if (on.hero.v) { const o = on.hero.o * move; $('#hero .l').style.transform = `translateX(${-o * 9}vw)`; $('#hero .r').style.transform = `translateX(${o * 9}vw)`; }
+  if (on.plane.v) { $('#plane .scrim').style.opacity = on.plane.i; words.forEach((w, i) => { const q = ease(clamp(seg(s, 1.1, 1.75) * 1.9 - i / words.length * .9)); w.style.opacity = q; w.style.transform = `translateY(${(1 - q) * .35 * move}em)`; }); }
+  for (const id of ['land', 'light', 'end']) if (on[id].v) $(`#${id} .txt`).style.transform = `translateY(${((1 - on[id].i) * 40 - on[id].o * 40) * move}px)`;
+  if (on.land.v) pins.forEach((p, i) => { const a = f && f[p.dataset.a], x = a && fx(a[0]), y = a && fy(a[1]), show = a && a[2] && x > 12 && x < W - 12 && y > 130;
+    const q = ease(seg(s, 4.05 + i * .1, 4.3 + i * .1)); p.style.visibility = show && q > 0 ? 'inherit' : 'hidden'; if (show) { p.style.opacity = q; p.style.transform = `translate(${x}px,${y}px)`; } });
+  if (on.light.v && f) { const r = f.elev * Math.PI / 180; $('#elev').textContent = Math.round(f.elev) + '°'; $('#sundot').setAttribute('cx', 150 - Math.cos(r) * 130); $('#sundot').setAttribute('cy', 106 - Math.sin(r) * 130); }
+  if (!hinted) { const p = film.clips[0].count ? film.clips[0].blobs.length / film.clips[0].count : 0, busy = !film.clips[0].ready && !film.error; $('#hint').textContent = busy ? `Heating the forge, ${Math.round(p * 100)}%` : 'Scroll to forge one'; hinted = !busy; }
+  nav.classList.toggle('past', s > .7);
+  const m = $('#shots').getBoundingClientRect(); nav.classList.toggle('on-stone', m.top < 40 && m.bottom > 40);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ---------- player ----------
+const dlg = $('#player'), vid = $('#player video');
+$$('[data-play]').forEach(b => b.addEventListener('click', () => { dlg.showModal(); const at = +b.dataset.play, go = () => { vid.currentTime = at; vid.play().catch(() => {}); };
+  if (vid.readyState) go(); else { vid.addEventListener('loadedmetadata', go, { once: true }); vid.load(); } }));
+$('#player .close').onclick = () => dlg.close(); dlg.addEventListener('close', () => vid.pause()); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+</script>
+</body>
+</html>
