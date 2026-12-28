@@ -41,9 +41,9 @@ nav.on-stone .play{background:var(--ink);color:var(--bone)} nav.on-stone .play:h
 .scrim{position:absolute;inset:0;pointer-events:none}
 
 /* hero: the monolith stands between the two words */
-#hero h1{position:absolute;left:0;right:0;top:0;height:0;font-size:clamp(60px,13.2vw,280px);line-height:1;letter-spacing:-.02em}
+#hero h1{position:absolute;left:0;right:0;top:0;height:0;font-size:clamp(60px,12.1vw,260px);line-height:1;letter-spacing:-.02em}
 #hero h1 span{position:absolute;bottom:-.24em;white-space:nowrap}
-#hero h1 .l{right:calc(50% + 3.4vw)} #hero h1 .r{left:calc(50% + 3.4vw)}
+#hero h1 .l{right:calc(50% + 3vw)} #hero h1 .r{left:calc(50% + 3vw)}
 #hero p{position:absolute;left:var(--pad);bottom:var(--pad);font-size:clamp(18px,1.45vw,24px);line-height:1.35;max-width:17em}
 #hero .hint{position:absolute;right:var(--pad);bottom:var(--pad);display:flex;gap:14px;align-items:center;font-size:15px;font-weight:500}
 .hint i{display:block;width:1px;height:46px;background:linear-gradient(var(--ember) 0 0) 0 -46px/1px 46px no-repeat rgba(240,232,216,.35);animation:drip 2s cubic-bezier(.6,0,.2,1) infinite}
@@ -65,7 +65,7 @@ nav.on-stone .play{background:var(--ink);color:var(--bone)} nav.on-stone .play:h
 .pin b{display:block;color:var(--ember);font-weight:600}
 .pin.flip span{left:auto;right:0}
 
-#light .scrim{background:linear-gradient(100deg,rgba(10,8,6,.78),rgba(10,8,6,.25) 34%,transparent 48%),radial-gradient(38% 50% at 100% 100%,rgba(10,8,6,.7),transparent 80%)}
+#light .scrim{background:linear-gradient(100deg,rgba(10,8,6,.78),rgba(10,8,6,.25) 34%,transparent 48%),radial-gradient(46% 64% at 100% 100%,rgba(10,8,6,.86) 30%,transparent 90%)}
 #light .txt{position:absolute;left:var(--pad);top:15vh;max-width:min(30vw,520px)}
 .sun{position:absolute;right:var(--pad);bottom:var(--pad);width:min(300px,24vw)}
 .sun svg{display:block;width:100%;overflow:visible}
@@ -76,7 +76,7 @@ nav.on-stone .play{background:var(--ink);color:var(--bone)} nav.on-stone .play:h
 #water .scrim{background:linear-gradient(transparent 40%,rgba(12,10,6,.5) 62%,rgba(12,10,6,.62) 72%,rgba(12,10,6,.3))}
 #water h2{position:absolute;left:0;right:0;top:0;text-align:center;font-size:clamp(50px,9.6vw,196px);line-height:1;height:0}
 #water h2 span,#water .mirror{position:absolute;left:0;right:0;bottom:-.27em}
-#water .mirror{font:inherit;transform:scaleY(-.82);transform-origin:50% calc(100% - .27em);opacity:.42;filter:blur(1.6px) url(#ripple);-webkit-mask:linear-gradient(transparent 15%,#000 85%);mask:linear-gradient(transparent 15%,#000 85%)}
+#water .mirror{font:inherit;transform:scaleY(-.82);transform-origin:50% calc(100% - .27em);opacity:.62;filter:url(#ripple) blur(1px);-webkit-mask:linear-gradient(transparent 5%,#000 60%);mask:linear-gradient(transparent 5%,#000 60%)}
 #water .say{position:absolute;left:0;right:0;bottom:var(--pad);margin:0 auto;text-align:center}
 
 #end .scrim{background:linear-gradient(transparent 45%,rgba(14,22,32,.7))}
@@ -205,6 +205,8 @@ dialog .close{position:absolute;top:12px;right:var(--pad);min-height:44px;paddin
 <dialog id="player" aria-label="Forged Worlds, the film"><button class="close">Close</button><video controls playsinline preload="none" src="assets/forged-worlds.mp4" poster="assets/shot-1.webp"></video></dialog>
 
 <script type="module">
+const PHONE = innerWidth <= 820 || (matchMedia("(pointer: coarse)").matches && Math.min(innerWidth, innerHeight) < 600);
+
 // Scroll-scrubbed film on a canvas. One film = one or more clips that join end to start.
 //
 //   const film = createFilm(canvas, {
@@ -259,7 +261,7 @@ function createFilm(canvas, { clips, stills = [], focus = () => .5, focusY = () 
 
   if ('VideoDecoder' in window && 'OffscreenCanvas' in window) {
     const w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })));
-    const maxW = Math.min(innerWidth, innerHeight) < 820 ? 1280 : 1920;
+    const maxW = PHONE ? 1280 : 1920;
     const next = id => id < clips.length ? w.postMessage({ id, url: abs(clips[id]), maxW }) : (film.ready = true, w.terminate());
     w.onmessage = ({ data: d }) => { const c = clip[d.id];
       if (d.count) c.count = d.count;
@@ -318,7 +320,7 @@ function filmTime(s) { if (s <= 0) return 0; const n = TIME.length - 1; if (s >=
 const WIN = { hero: [-1, -.5, .12, .7], plane: [1.1, 1.65, 2.35, 2.75], land: [3.75, 4.15, 5.1, 5.5], light: [6, 6.4, 7.4, 7.8], water: [8.2, 8.6, 9.5, 9.9], end: [10.5, 11, 99, 100] };
 
 // ---------- film ----------
-const phone = Math.min(innerWidth, innerHeight) < 820, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = PHONE, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const film = createFilm($('#film'), { clips: [1, 2, 3, 4].map(i => `assets/clip-${i}${phone ? '-m' : ''}.mp4`), stills: [0, 1, 2, 3, 4].map(i => `assets/still-${i}.webp`) });
 globalThis.film0 = film; let meta = null; fetch('assets/film.json').then(r => r.json()).then(d => meta = d).catch(() => {});
 const frameAt = t => { if (!meta) return null; const k = Math.min(3, Math.floor(t)); return meta.frames[k * meta.perClip + Math.round((t - k) * (meta.perClip - 1))]; };
