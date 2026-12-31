@@ -15,3 +15,4 @@ parts/
 .swarm/
 .claude-flow/memory-package.json
 .claude/settings.json.bak-*
+.claude-flow/policy/
