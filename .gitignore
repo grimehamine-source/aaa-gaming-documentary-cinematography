@@ -5,3 +5,13 @@ node_modules/
 stills/
 .env
 parts/
+
+# Ruflo local secrets and runtime data
+.env.local
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+.swarm/
+.claude-flow/memory-package.json
+.claude/settings.json.bak-*
