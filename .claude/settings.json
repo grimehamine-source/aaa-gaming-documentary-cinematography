@@ -1,4 +1,25 @@
 {
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_FLOW_V3_ENABLED": "true",
+    "CLAUDE_FLOW_HOOKS_ENABLED": "true"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npx @claude-flow*)",
+      "Bash(npx claude-flow*)",
+      "mcp__claude-flow__*"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ],
+    "ask": [
+      "mcp__claude-flow__terminal_execute",
+      "mcp__claude-flow__testgen_tdd_repair",
+      "mcp__claude-flow__browser_eval"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -123,26 +144,13 @@
     "type": "command",
     "command": "sh -c 'D=\"${CLAUDE_PROJECT_DIR:-.}\"; [ -f \"$D/.claude/helpers/statusline.cjs\" ] || D=\"${HOME}\"; exec node \"$D/.claude/helpers/statusline.cjs\"'"
   },
-  "permissions": {
-    "allow": [
-      "Bash(npx @claude-flow*)",
-      "Bash(npx claude-flow*)",
-      "mcp__claude-flow__*"
-    ],
-    "ask": [
-      "mcp__claude-flow__terminal_execute",
-      "mcp__claude-flow__testgen_tdd_repair",
-      "mcp__claude-flow__browser_eval"
-    ],
-    "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)"
-    ]
-  },
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-    "CLAUDE_FLOW_V3_ENABLED": "true",
-    "CLAUDE_FLOW_HOOKS_ENABLED": "true"
+  "extraKnownMarketplaces": {
+    "scrolltide": {
+      "source": {
+        "source": "github",
+        "repo": "scrolltide/ai-studio-skill"
+      }
+    }
   },
   "claudeFlow": {
     "version": "3.0.0",
@@ -247,5 +255,8 @@
       "cveCheck": true,
       "threatModel": true
     }
+  },
+  "enabledPlugins": {
+    "ai-studio@scrolltide": true
   }
 }
